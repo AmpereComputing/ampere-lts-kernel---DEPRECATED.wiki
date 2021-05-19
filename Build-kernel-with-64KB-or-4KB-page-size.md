@@ -18,7 +18,18 @@ have the following VA bits options:
 
 ```
 
-4KB page with 39-bit VA cannot boot on Altra:
+```
+config PGTABLE_LEVELS
+        int
+        default 2 if ARM64_16K_PAGES && ARM64_VA_BITS_36
+        default 2 if ARM64_64K_PAGES && ARM64_VA_BITS_42
+        default 3 if ARM64_64K_PAGES && (ARM64_VA_BITS_48 || ARM64_VA_BITS_52)
+        default 3 if ARM64_4K_PAGES && ARM64_VA_BITS_39
+        default 3 if ARM64_16K_PAGES && ARM64_VA_BITS_47
+        default 4 if !ARM64_64K_PAGES && ARM64_VA_BITS_48
+```
+
+4KB page with VA_BITS_39 cannot boot on Altra:
 ```
 CONFIG_ARM64_4K_PAGES=y
 # CONFIG_ARM64_16K_PAGES is not set
@@ -29,3 +40,7 @@ CONFIG_ARM64_VA_BITS=39
 CONFIG_ARM64_PA_BITS_48=y
 CONFIG_ARM64_PA_BITS=48
 ```
+
+Suggest to use:
+1. 4KB page + ARM64_PA_BITS_48 + ARM64_VA_BITS_48
+2. 64KB page + ARM64_PA_BITS_48 + ARM64_VA_BITS_48
