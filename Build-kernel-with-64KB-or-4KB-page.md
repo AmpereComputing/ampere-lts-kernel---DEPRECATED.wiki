@@ -155,3 +155,26 @@ But with 5.4 kernel, sometimes 4KB page with VA_BITS_48 cannot boot on Altra:
 [    0.000000] ---[ end Kernel panic - not syncing: Fatal exception ]---
 
 ```
+
+This message indicates bootloader (grub) does not position kernel and initrd properly. Since it happens randomly, just log here.
+
+```
+/*
+		 * We can only add back the initrd memory if we don't end up
+		 * with more memory than we can address via the linear mapping.
+		 * It is up to the bootloader to position the kernel and the
+		 * initrd reasonably close to each other (i.e., within 32 GB of
+		 * each other) so that all granule/#levels combinations can
+		 * always access both.
+		 */
+		if (WARN(base < memblock_start_of_DRAM() ||
+			 base + size > memblock_start_of_DRAM() +
+				       linear_region_size,
+			"initrd not fully accessible via the linear mapping -- please check your bootloader ...\n")) {
+			phys_initrd_size = 0;
+		} else {
+			memblock_remove(base, size); /* clear MEMBLOCK_ flags */
+			memblock_add(base, size);
+			memblock_reserve(base, size);
+		}
+```
