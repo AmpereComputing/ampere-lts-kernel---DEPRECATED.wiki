@@ -1,4 +1,5 @@
 # Performance Tip
+* set **cma=0** and **iommu.passthrough=1** when testing device performance, unless device cannot work or there is security concern.
 * Disable CMA: set **cma=0** in kernel command line. Before 5.10 (see the [per-numa-cma patch](https://lore.kernel.org/linux-iommu/20200823230309.28980-1-song.bao.hua@hisilicon.com/)), there is only one default CMA reserved. This may affect performance in numa system if DMA is mapped from CMA.
 * Bypass SMMU for DMA translation(set **iommu.passthrough=1**), when performance is more important than security. Both host kernel driver and user space driver (VFIO) can work when setting **iommu.passthrough=1**. VFIO is used in DPDK, SPDK and KVM device assignment.
 * If for any reason we cannot set **iommu.passthrough=1**, enable iommu **lazy mode** (set **iommu.strict=0**). 
@@ -40,4 +41,17 @@ https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html
                         memory allocations. A value of 0 disables CMA
                         altogether. For more information, see
                         kernel/dma/contiguous.c
+```
+
+```
+        cma_pernuma=nn[MG]
+                        [ARM64,KNL,CMA]
+                        Sets the size of kernel per-numa memory area for
+                        contiguous memory allocations. A value of 0 disables
+                        per-numa CMA altogether. And If this option is not
+                        specificed, the default value is 0.
+                        With per-numa CMA enabled, DMA users on node nid will
+                        first try to allocate buffer from the pernuma area
+                        which is located in node nid, if the allocation fails,
+                        they will fallback to the global default memory area.
 ```
