@@ -1,5 +1,5 @@
 # Performance Tip
-* set **cma=0** and **iommu.passthrough=1** when testing device performance, unless device cannot work or there is security concern.
+set **cma=0** and **iommu.passthrough=1** when testing device performance, unless device cannot work or there is security concern.
 * Disable CMA: set **cma=0** in kernel command line. Before 5.10 (see the [per-numa-cma patch](https://lore.kernel.org/linux-iommu/20200823230309.28980-1-song.bao.hua@hisilicon.com/)), there is only one default CMA reserved. This may affect performance in numa system if DMA is mapped from CMA.
 * Bypass SMMU for DMA translation(set **iommu.passthrough=1**), when performance is more important than security. Both host kernel driver and user space driver (VFIO) can work when setting **iommu.passthrough=1**. VFIO is used in DPDK, SPDK and KVM device assignment.
 * If for any reason we cannot set **iommu.passthrough=1**, enable iommu **lazy mode** (set **iommu.strict=0**). 
