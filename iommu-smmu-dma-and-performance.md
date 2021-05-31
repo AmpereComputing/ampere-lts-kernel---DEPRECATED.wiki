@@ -4,6 +4,9 @@
 * If for any reason we cannot set **iommu.passthrough=1**, enable iommu **lazy mode** (set **iommu.strict=0**). 
 * When security is a concern, enable iommu **strict mode**.
 
+# DMA and NUMA
+
+
 # Details
 
 https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html
