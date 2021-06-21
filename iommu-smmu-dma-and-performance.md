@@ -91,6 +91,29 @@ Performance counter stats for 'system wide':
        1.002244245 seconds time elapsed
 ```
 
+### Setting **iommu.passthrough=1** and **iommu.strict=0** together?
+1. Repeat above test, we see IO performance improved
+
+```
+# qemu-io -c 'read 0 1G' nvme://0003:04:00.0/1
+WARNING: Image format was not specified for 'nvme://0003:04:00.0/1' and probing guessed raw.
+         Automatically detecting the format is dangerous for raw images, write operations on block 0 will be restricted.
+         Specify the 'raw' format explicitly to remove the restrictions.
+read 1073741824/1073741824 bytes at offset 0
+1 GiB, 1 ops; 00.39 sec (2.539 GiB/sec and 2.5392 ops/sec)
+```
+
+2. There is more smmu transaction per second:
+```
+# perf stat -e smmuv3_pmcg_27ffe0202/transaction/ -a sleep 1
+Performance counter stats for 'system wide':
+
+           4233791      smmuv3_pmcg_27ffe0202/transaction/ <--- compared with '622224' if iommu.strict=1
+
+       1.002524565 seconds time elapsed
+```
+
+
 ### Reference
 
 https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html
