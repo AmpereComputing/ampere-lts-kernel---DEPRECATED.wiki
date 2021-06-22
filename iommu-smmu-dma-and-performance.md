@@ -15,7 +15,7 @@ To summarize:
 
 ### VFIO still uses SMMU for DMA mapping, even setting **iommu.passthrough=1**
 
-0. Boot kernel with option: iommu.passthrough=1
+0. Boot kernel with option: **iommu.passthrough=1**
 
 1. Bind a nvme disk to VFIO
 ```
@@ -74,7 +74,7 @@ read 1073741824/1073741824 bytes at offset 0
     262276
 ```
 
-4. Using SMMU perf event to verify SMMU are working:
+4. Use SMMU perf event to verify SMMU are working:
 ```
 # perf stat -e smmuv3_pmcg_27ffe0202/transaction/ -a sleep 1
 Performance counter stats for 'system wide':
@@ -91,7 +91,8 @@ Performance counter stats for 'system wide':
        1.002244245 seconds time elapsed
 ```
 
-### Setting **iommu.passthrough=1** and **iommu.strict=0** together?
+### Setting **iommu.passthrough=1** and **iommu.strict=0** together
+0. Boot kernel with option **iommu.passthrough=1** and **iommu.strict=0**
 1. Repeat above test, we see IO performance improved
 
 ```
