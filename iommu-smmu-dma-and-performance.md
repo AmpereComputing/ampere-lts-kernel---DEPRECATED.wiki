@@ -104,7 +104,7 @@ read 1073741824/1073741824 bytes at offset 0
 1 GiB, 1 ops; 00.39 sec (2.539 GiB/sec and 2.5392 ops/sec)
 ```
 
-2. There is more smmu transaction per second:
+2. There are more smmu transactions per second when iommu.strict=0
 ```
 # perf stat -e smmuv3_pmcg_27ffe0202/transaction/ -a sleep 1
 Performance counter stats for 'system wide':
@@ -112,6 +112,48 @@ Performance counter stats for 'system wide':
            4233791      smmuv3_pmcg_27ffe0202/transaction/ <--- compared with '622224' if iommu.strict=1
 
        1.002524565 seconds time elapsed
+```
+
+### What is exactly **iommu.passthrough=1**? 
+*passthrough* and *bypass* are confusing terms when talking about smmu(iommu).
+Quoted from original patch: https://lists.linuxfoundation.org/pipermail/iommu/2017-March/020818.html
+```
+The IOMMU core currently initialises the default domain for each group
+to IOMMU_DOMAIN_DMA, under the assumption that devices will use
+IOMMU-backed DMA ops by default. However, in some cases it is desirable
+for the DMA ops to bypass the IOMMU for performance reasons
+```
+
+The **default domain** is used by kernel dma-api:
+
+https://elixir.bootlin.com/linux/v5.12.8/source/drivers/iommu/dma-iommu.c#L1291
+```
+/*
+ * The IOMMU core code allocates the default DMA domain, which the underlying
+ * IOMMU driver needs to support via the dma-iommu layer.
+ */
+void iommu_setup_dma_ops(struct device *dev, u64 dma_base, u64 size)
+{
+	struct iommu_domain *domain = iommu_get_domain_for_dev(dev);
+
+	if (!domain)
+		goto out_err;
+
+	/*
+	 * The IOMMU core code allocates the default DMA domain, which the
+	 * underlying IOMMU driver needs to support via the dma-iommu layer.
+	 */
+	if (domain->type == IOMMU_DOMAIN_DMA) { <------------------ if domain->type != IOMMU_DOMAIN_DMA, dev->dma_ops is NULL
+		if (iommu_dma_init_domain(domain, dma_base, size, dev))
+			goto out_err;
+		dev->dma_ops = &iommu_dma_ops;
+	}
+
+	return;
+out_err:
+	 pr_warn("Failed to set up IOMMU for device %s; retaining platform DMA ops\n",
+		 dev_name(dev));
+}
 ```
 
 
