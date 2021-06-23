@@ -1,4 +1,4 @@
-# Build and install kernel
+# build and install kernel locally
 
 ```
 1. wget https://github.com/AmpereComputing/ampere-lts-kernel/archive/refs/heads/linux-5.4.y.zip; unzip linux-5.4.y.zip; cd ampere-lts-kernel-linux-5.4.y
@@ -12,7 +12,7 @@
 
 # Build kernel deb package
 
-We need a ubuntu system or ubuntu virtual machine. 
+We need a ubuntu system or ubuntu virtual machine (ubuntu-20.04 arm64 server).
 
 There are two ways to build deb package:
 
@@ -29,6 +29,7 @@ There are two ways to build deb package:
 # make olddefconfig
 # <do your own config>
 ```
+
 3. Build deb package
 ```
 # make -j120 deb-pkg
@@ -36,8 +37,18 @@ There are two ways to build deb package:
 ../linux-headers-5.4.93_5.4.93-1_arm64.deb    ../linux-image-5.4.93_5.4.93-1_arm64.deb
 ../linux-image-5.4.93-dbg_5.4.93-1_arm64.deb  ../linux-libc-dev_5.4.93-1_arm64.deb
 ```
+
 4. Install kernel deb package
 ```
 # dpkg -i linux*.deb
 # reboot
+```
+
+### Using build script from this site
+If you want to build ubuntu-like kernel packages, try bellow. But this script has issue with parallel build. It will take >4 hours to finish.
+
+```
+# wget https://raw.githubusercontent.com/AmpereComputing/ampere-lts-kernel/main/pkg-builds/deb/ampere-lts-ubuntu-build.sh
+# chmod +x ./ampere-lts-ubuntu-build.sh; ./ampere-lts-ubuntu-build.sh
+<wait for hours>
 ```
