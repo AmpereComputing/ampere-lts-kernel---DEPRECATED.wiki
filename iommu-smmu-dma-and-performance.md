@@ -124,6 +124,20 @@ IOMMU-backed DMA ops by default. However, in some cases it is desirable
 for the DMA ops to bypass the IOMMU for performance reasons
 ```
 
+We see the **iommu.passthrough** options sets default domain type to IOMMU_DOMAIN_IDENTITY or IOMMU_DOMAIN_DMA.
+```
++static int __init iommu_set_def_domain_type(char *str)
++{
++	bool pt;
++
++	if (!str || strtobool(str, &pt))
++		return -EINVAL;
++
++	iommu_def_domain_type = pt ? IOMMU_DOMAIN_IDENTITY : IOMMU_DOMAIN_DMA;
++	return 0;
++}
+```
+
 The **default domain** is used by kernel dma-api:
 
 https://elixir.bootlin.com/linux/v5.12.8/source/drivers/iommu/dma-iommu.c#L1291
@@ -143,7 +157,8 @@ void iommu_setup_dma_ops(struct device *dev, u64 dma_base, u64 size)
 	 * The IOMMU core code allocates the default DMA domain, which the
 	 * underlying IOMMU driver needs to support via the dma-iommu layer.
 	 */
-	if (domain->type == IOMMU_DOMAIN_DMA) { <------------------ if domain->type != IOMMU_DOMAIN_DMA, dev->dma_ops is NULL
+	if (domain->type == IOMMU_DOMAIN_DMA) { 
+<------------------ if domain->type != IOMMU_DOMAIN_DMA, dev->dma_ops is NULL. dma-api will do dma_map_direct() ---------->
 		if (iommu_dma_init_domain(domain, dma_base, size, dev))
 			goto out_err;
 		dev->dma_ops = &iommu_dma_ops;
@@ -156,6 +171,16 @@ out_err:
 }
 ```
 
+However, VFIO will allocate domain with type IOMMU_DOMAIN_UNMANAGED.
+
+```
+struct iommu_domain *iommu_domain_alloc(struct bus_type *bus)
+{
+	return __iommu_domain_alloc(bus, IOMMU_DOMAIN_UNMANAGED);
+}
+```
+
+To summarize, default domain is used by kernel dma-api. VFIO allocates domain with type IOMMU_DOMAIN_UNMANAGED.
 
 ### Reference
 
