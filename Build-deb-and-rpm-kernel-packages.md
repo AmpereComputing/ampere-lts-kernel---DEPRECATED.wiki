@@ -45,10 +45,14 @@ There are two ways to build deb package:
 ```
 
 ### Using build script from this site
-If you want to build ubuntu-like kernel packages, try bellow. But this script has issue with parallel build. It will take >4 hours to finish.
+If you want to build ubuntu-like kernel packages, try bellow. But this script has issue with parallel build. It will take >3 hours to finish.
 
 ```
-# wget https://raw.githubusercontent.com/AmpereComputing/ampere-lts-kernel/main/pkg-builds/deb/ampere-lts-ubuntu-build.sh
-# chmod +x ./ampere-lts-ubuntu-build.sh; ./ampere-lts-ubuntu-build.sh
+# apt install git 
+# git config --global user.name "Your Name"
+# git config --global user.email yourname@example.com
+# wget https://github.com/AmpereComputing/ampere-lts-kernel/archive/refs/heads/main.zip; unzip main.zip
+# cd ampere-lts-kernel-main/pkg-builds/deb
+# ./ampere-lts-ubuntu-build.sh
 <wait for hours>
 ```
