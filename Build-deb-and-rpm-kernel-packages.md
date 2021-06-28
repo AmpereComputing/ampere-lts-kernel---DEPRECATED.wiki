@@ -61,8 +61,8 @@ If you want to build ubuntu-like kernel packages, try bellow. But this script ha
 Need a CentOS-8.3 system or VM.
 
 ```
-# git config --global user.name "Your Name"
-# git config --global user.email yourname@example.com
+# yum groupinstall "Development Tools
+# yum install ncurses-devel hmaccalc zlib-devel binutils-devel elfutils-libelf-devel
 # wget https://github.com/AmpereComputing/ampere-lts-kernel/archive/refs/heads/main.zip; unzip main.zip
 # cd ampere-lts-kernel-main/pkg-builds/rpm
 # ../ampere-lts-centos-build.sh
