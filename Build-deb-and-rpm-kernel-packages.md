@@ -44,15 +44,26 @@ There are two ways to build deb package:
 # reboot
 ```
 
-### Using build script from this site
+### Use build script from this site (slow and requires dependent packages)
 If you want to build ubuntu-like kernel packages, try bellow. But this script has issue with parallel build. It will take >3 hours to finish.
 
 ```
-# apt install git 
+# apt install git kernel-wedge dwarves
 # git config --global user.name "Your Name"
 # git config --global user.email yourname@example.com
 # wget https://github.com/AmpereComputing/ampere-lts-kernel/archive/refs/heads/main.zip; unzip main.zip
 # cd ampere-lts-kernel-main/pkg-builds/deb
 # ./ampere-lts-ubuntu-build.sh
 <wait for hours>
+```
+# Build kernel rpm package
+### Use build script from this site
+Need a CentOS-8.3 system or VM.
+
+```
+# git config --global user.name "Your Name"
+# git config --global user.email yourname@example.com
+# wget https://github.com/AmpereComputing/ampere-lts-kernel/archive/refs/heads/main.zip; unzip main.zip
+# cd ampere-lts-kernel-main/pkg-builds/rpm
+# ../ampere-lts-centos-build.sh
 ```
