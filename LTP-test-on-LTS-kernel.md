@@ -3,7 +3,7 @@
 |  | CentOS-8.3 | ubuntu-2004 |
 |-|-|-|
 | 5.4 | Total tests 3886, Skipped 233, Failures 79 | Total tests 3554, Skipped 223, Failures 106 |
-| 5.10 | Total tests 3887, Skipped 275, Failures 158 |  |
+| 5.10 | Total tests 3887, Skipped 275, Failures 158 | Total tests 3886, Skipped 330, Failures 64 |
 
 # Skipped test cases
 
