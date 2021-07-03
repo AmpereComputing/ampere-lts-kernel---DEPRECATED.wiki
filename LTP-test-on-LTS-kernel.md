@@ -159,3 +159,10 @@ RTNETLINK answers: Operation not supported
 # ip addr add fd00:1:1:1::2/64 dev ltp_ns_veth2 nodad
 RTNETLINK answers: Operation not supported
 ```
+
+Check my kernel boot option, there is:
+```
+ipv6.disable=1
+```
+
+Remove this option and reboot. Fine.
