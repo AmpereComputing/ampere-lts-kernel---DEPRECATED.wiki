@@ -133,6 +133,8 @@ b' <...>-497355 [155] .... 599073.722704: 0: do_func_end retval=2, time_ns=17976
 b' <...>-497355 [155] .... 599073.722886: 0: do_func_end retval=2, time_ns=179640'
 ```
 
+### practice 2: uprobe
+
 1. Prepare a function to be calculated
 ```c
 # cat test.c
