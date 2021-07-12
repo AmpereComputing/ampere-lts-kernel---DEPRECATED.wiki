@@ -114,5 +114,6 @@ sys_perf_event_open: pid -1  cpu 1  group_fd 3  flags 0x8 = 5
      2.002279145          584893386      cycles:Huk
      2.002279145                  0      cycles:h
 ```
-
+### 'perf record' v.s. 'perf kvm record'
+1. 
 
