@@ -175,3 +175,57 @@ Overhead  Command  Shared Object                                            Symb
 ```
 
 4. Todo, is 'sampling inside KVM guest' reliable? 
+
+### Analyzing 'VM_EXIT'
+To analyze overhead of hypervisor, we can use 'perf kvm stat' tool. 'perf kvm stat' tool support on ARM64 is included in upstream 5.11 kernel: https://github.com/torvalds/linux/commit/1218838d68f5e9cc195685f17375be96a54832c7#diff-66fa609b54d372aa9f53bec707732f0170dd243c9f0b726be4610367eee07efd . So we rebuild perf tool with 5.13 kernel.
+1. perf kvm stat live
+```
+# perf --version
+perf version 5.13.g77d34a4683b0
+
+# pgrep qemu
+8700
+
+# perf kvm stat live -p 8700 -v -d 5
+Analyze events for pid(s) 8700, all VCPUs:
+
+             VM-EXIT    Samples  Samples%     Time%    Min Time    Max Time         Avg time
+
+                 WFx       5693    46.10%    56.51%      1.60us  20258.44us    281.55us ( +-   8.54% )
+            DABT_LOW       5585    45.23%    39.05%      0.52us  20370.04us    198.31us ( +-  10.60% )
+                 IRQ       1040     8.42%     4.44%      1.24us  20231.56us    121.02us ( +-  31.42% )
+            IABT_LOW         25     0.20%     0.00%      0.88us     35.32us      4.96us ( +-  31.16% )
+               SYS64          6     0.05%     0.00%      6.44us     27.96us     12.37us ( +-  28.29% )
+
+Total Samples:12349, Total events handled time:2836467.20us.
+```
+2. perf kvm stat report
+```
+# perf kvm stat record -p 8700 sleep 5
+[ perf record: Woken up 1 times to write data ]
+[ perf record: Captured and wrote 38.550 MB perf.data.guest (479248 samples) ]
+
+# perf kvm stat report
+
+Analyze events for all VMs, all VCPUs:
+
+             VM-EXIT    Samples  Samples%     Time%    Min Time    Max Time         Avg time
+
+                 WFx     113687    47.44%    71.61%      0.64us    396.40us     33.91us ( +-   0.09% )
+            DABT_LOW     106513    44.45%    24.60%      0.52us     91.64us     12.43us ( +-   0.09% )
+                 IRQ      19275     8.04%     3.77%      0.92us    472.44us     10.54us ( +-   0.55% )
+               SYS64        149     0.06%     0.02%      1.96us     23.72us      7.95us ( +-   3.34% )
+
+Total Samples:239624, Total events handled time:5384291.76us.
+```
+3. Todo: on arm64, perf kvm stat cannot sample workload on a specific vcpu:
+```
+# perf kvm stat live -p 8700 -v -d 5 --vcpu=1
+Analyze events for pid(s) 8700, VCPU 1:
+
+             VM-EXIT    Samples  Samples%     Time%    Min Time    Max Time         Avg time
+
+
+Total Samples:0, Total events handled time:0.00us.
+
+```
