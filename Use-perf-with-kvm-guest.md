@@ -115,5 +115,63 @@ sys_perf_event_open: pid -1  cpu 1  group_fd 3  flags 0x8 = 5
      2.002279145                  0      cycles:h
 ```
 ### 'perf record' v.s. 'perf kvm record'
-1. 
+1. *perf record* cannot sample guest workload from host
+```
+On host, run:
+perf record -e cycles -F 999 -C 1 sleep 5
 
+# perf report -v
+Samples: 4K of event 'cycles', Event count (approx.): 5866498742
+Overhead  Command  Shared Object                       Symbol
+   0.02%  perf     /lib/modules/5.13.0+/build/vmlinux  0xffffa1463c461034 v [k] arch_local_irq_enable
+   0.00%  perf     /usr/bin/perf                       0xaf55c            B [.] __evlist__enable
+   0.00%  perf     /lib/modules/5.13.0+/build/vmlinux  0xffffa1463c5f7ce0 v [k] perf_event_for_each_child
+   0.00%  perf     /lib/modules/5.13.0+/build/vmlinux  0xffffa1463cf3a2d8 v [k] mutex_unlock
+```
+Why overhead is only 0.02%? Checking raw sample, most of the sample IP is in KVM guest. perf report cannot resolve symbol in guest:
+```
+# perf report -D | grep 'PERF_RECORD_SAMPLE' | wc -l
+4803
+# perf report -D | grep 'CPU 0/KVM:47510' | wc -l
+4797 <-------- most of the samples IP are in KVM Guest
+# perf report -D | grep 'vmlinux' | wc -l
+5 <-------- only 5 samples in host vmlinux
+```
+2. To sample guest workload, use 'perf kvm record' instead. Refer to:  https://www.linux-kvm.org/page/Perf_events
+```
+# yum install sshfs
+# mkdir -p /tmp/guestmount
+# pgrep qemu
+47500 <--------- KVM guest qemu process ID
+# mkdir -p /tmp/guestmount/47500
+# sshfs -o allow_other,direct_io <guest_ip>:/ /tmp/guestmount/47500
+
+# perf kvm --host --guest --guestmount=/tmp/guestmount record -F 99 -C 1
+# perf kvm --host --guest --guestmount=/tmp/guestmount report -v -i perf.data.kvm
+
+Samples: 32K of event 'cycles', Event count (approx.): 97357902864
+  Children      Self  Command  Shared Object                       Symbol
+    14.32%    14.32%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabdf7234528 g [g] __cpu_do_idle
+     4.33%     4.33%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabdf6dc56f8 g [g] vp_notify
+     3.30%     3.30%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabdf6dc3974 g [g] virtqueue_add
+     2.79%     2.79%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabdf6fe3dc8 g [g] arch_counter_get_cntvct
+     2.23%     2.23%  :47510   [unknown]                           0xffffbcfa0454     ! [u] 0x0000ffffbcfa0454  <-------- Guest user app symbol, cannot resolve
+     1.45%     1.45%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabdf6dc212c g [g] virtqueue_get_buf_ctx
+     1.43%     1.43%  :47510   /tmp/guestmount/47500/proc/kcore    0xffffdabda5d70128 g [g] virtblk_request_done
+     1.20%     1.20%  :47510   [unknown]                           0xffffbcfa044c     ! [u] 0x0000ffffbcfa044c
+```
+3. Compared with sampling in VM (run perf record inside KVM guest)
+```
+guest$: perf record -e cycles -F 99 -C 0
+guest$: perf report
+
+Samples: 428  of event 'cycles', Event count (approx.): 12061780634
+Overhead  Command  Shared Object                                            Symbol
+  15.07%  swapper  /lib/modules/5.10.27/build/vmlinux                       0xffffdabdf7234570 v [k] arch_cpu_idle
+   7.82%  fio      /lib/modules/5.10.27/kernel/drivers/block/virtio_blk.ko  0xffffdabda5d70f94 B [k] virtio_queue_rq
+   5.24%  fio      [vdso]                                                   0x44c              B [.] __kernel_clock_gettime
+   3.59%  fio      /lib/modules/5.10.27/build/vmlinux                       0xffffdabdf6705708 v [k] do_el0_svc
+   3.42%  fio      /lib/modules/5.10.27/build/vmlinux                       0xffffdabdf6fe3dbc v [k] arch_counter_get_cntvct
+```
+
+4. Todo, is 'sampling inside KVM guest' reliable? 
