@@ -131,11 +131,11 @@ Overhead  Command  Shared Object                       Symbol
 Why overhead is only 0.02%? Checking raw sample, most of the sample IP is in KVM guest. perf report cannot resolve symbol in guest:
 ```
 # perf report -D | grep 'PERF_RECORD_SAMPLE' | wc -l
-4803
+4803 <-------- total samples
 # perf report -D | grep 'CPU 0/KVM:47510' | wc -l
 4797 <-------- most of the samples IP are in KVM Guest
 # perf report -D | grep 'vmlinux' | wc -l
-5 <-------- only 5 samples in host vmlinux
+5    <-------- only 5 samples in host vmlinux
 ```
 2. To sample guest workload, use 'perf kvm record' instead. Refer to:  https://www.linux-kvm.org/page/Perf_events
 ```
