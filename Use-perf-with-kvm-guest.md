@@ -229,3 +229,128 @@ Analyze events for pid(s) 8700, VCPU 1:
 Total Samples:0, Total events handled time:0.00us.
 
 ```
+
+### vCPU is idle, but pCPU is busy?
+When run fio workload, it is observed vCPU is 30% idle, but pCPU is 99% busy. This is related with 'KVM halt polling' (https://www.kernel.org/doc/html/latest/virt/kvm/halt-polling.html).
+
+1. Run a test app on guest vCPU0. It does nanosleep(10000) in a loop:
+```
+# cat cpu_test.c
+#include <time.h>
+#include <signal.h>
+#include <stdio.h>
+
+int count = 0;
+
+void main()
+{
+    struct timespec ts;
+
+    ts.tv_sec = 0;
+    ts.tv_nsec = 10000;
+
+    while (1) {
+        nanosleep(&ts, NULL);
+        count++;
+    }
+}
+[guest] # gcc -o cpu_test cpu_test.c
+[guest] # taskset -c 0 ./cpu_test
+```
+
+2. On guest, mpstat shows vCPU0 is 100% idle:
+```
+[guest] # mpstat -P 0 2
+Linux 5.10.27 (centos83_build_kernel_001)       07/14/21        _aarch64_       (2 CPU)
+
+09:07:43     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+09:07:45       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+
+09:07:47     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+09:07:49       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+^C
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.0
+```
+
+3. On host, check *halt_poll_ns*, default value is 500000 ns, pCPU is 100% usage
+```
+[host] # cat /sys/module/kvm/parameters/halt_poll_ns
+500000
+
+[host] # mpstat -P 1 2
+Linux 5.10.27+ (adam_mj_cent83)         07/14/21        _aarch64_       (160 CPU)
+
+17:34:59     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:35:01       1    0.00    0.00   93.00    0.00    0.00    0.00    0.00    7.00    0.00    0.00
+
+17:35:01     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:35:03       1    0.00    0.00   89.50    0.00    0.00    0.00    0.00   10.50    0.00    0.00
+
+17:35:03     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:35:05       1    0.00    0.00   93.50    0.00    0.00    0.00    0.00    6.50    0.00    0.00
+^C
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       1    0.00    0.00   92.00    0.00    0.00    0.00    0.00    8.00    0.00    0.00
+
+[host] # perf stat -e cycles:H,cycles:G -I 1000 -C 1
+#           time             counts unit events
+     1.001009893         2893933493      cycles:H
+     1.001009893          109122988      cycles:G
+     2.002104706         2893920840      cycles:H
+     2.002104706          109296816      cycles:G
+     3.003166198         2893778525      cycles:H
+     3.003166198          109388206      cycles:G
+```
+4. When set halt_poll_ns=0, and restart VM
+```
+[host] # echo 0 > /sys/module/kvm/parameters/halt_poll_ns
+[host] # cat /sys/module/kvm/parameters/halt_poll_ns
+0
+<--------- shutdown vm then start vm to make the setting take effect
+```
+
+5. vCPU is 100% idle, and pCPU usage drops:
+```
+[guest] # mpstat -P 0 2
+Linux 5.10.27 (centos83_build_kernel_001)       07/14/21        _aarch64_       (2 CPU)
+
+09:42:11     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+09:42:13       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+
+09:42:13     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+09:42:15       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+^C
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+```
+```
+[host] # mpstat -P 1 2
+Linux 5.10.27+ (adam_mj_cent83)         07/14/21        _aarch64_       (160 CPU)
+
+17:43:26     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:43:28       1    0.00    0.00    4.51    0.00    0.00    0.00    0.00    7.52    0.00   87.97
+
+17:43:28     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:43:30       1    0.00    0.00    4.32    0.00    0.00    0.00    0.00   11.51    0.00   84.17
+
+17:43:30     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+17:43:32       1    0.00    0.00    6.47    0.00    0.00    0.00    0.00    9.35    0.00   84.17
+^C
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       1    0.00    0.00    5.11    0.00    0.00    0.00    0.00    9.49    0.00   85.40
+
+# perf stat -e cycles:H,cycles:G -I 1000 -C 1
+#           time             counts unit events
+     1.000017487         1104653086      cycles:H <------- cycles:H drops
+     1.000017487          144644757      cycles:G
+     2.000115694         1079647954      cycles:H
+     2.000115694          148638655      cycles:G
+     3.000222102         1111339162      cycles:H
+     3.000222102          143318085      cycles:G
+
+```
