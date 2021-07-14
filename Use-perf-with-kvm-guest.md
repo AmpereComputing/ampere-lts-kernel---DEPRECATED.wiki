@@ -274,7 +274,7 @@ Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest
 Average:       0    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.0
 ```
 
-3. On host, check *halt_poll_ns*, default value is 500000 ns, pCPU is 100% usage
+3. On host, check *halt_poll_ns*, default value is 500000 ns, pCPU is 100% busy
 ```
 [host] # cat /sys/module/kvm/parameters/halt_poll_ns
 500000
