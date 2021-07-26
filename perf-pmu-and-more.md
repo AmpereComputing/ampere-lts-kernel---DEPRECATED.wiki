@@ -15,4 +15,9 @@ When kernel boots, dmesg shows:
 ```
 hw perfevents: enabled with armv8_pmuv3_0 PMU driver, 7 counters available, using NMIs
 ```
-
+To show the difference:
+1. Start a FIO workload on core 1:
+```
+taskset -c 1 fio -name=fio-4k -filename=/dev/nvme1n1p1 -ioengine=libaio -runtime=600  -time_based=1 -direct=1 -bs=4k -iodepth=16 -numjobs=1 -rw=randread
+```
+2. Take flamegraph on core 1. The flamegraph looks like:
