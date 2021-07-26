@@ -20,4 +20,9 @@ To show the difference:
 ```
 taskset -c 1 fio -name=fio-4k -filename=/dev/nvme1n1p1 -ioengine=libaio -runtime=600  -time_based=1 -direct=1 -bs=4k -iodepth=16 -numjobs=1 -rw=randread
 ```
-2. Take flamegraph on core 1. The flamegraph looks like:
+2. Take flamegraph on core 1. PMU uses normal IRQ. The flamegraph looks like:
+![PMU irq is normal IRQ](https://user-images.githubusercontent.com/14884975/126944396-82a2f49b-ff9e-472a-86f2-06c32a1f9880.png)
+The function 'arch_local_irq_enable()' is reported as hotspot. This is not correct.
+3. Enable PMU NMI, take flamegraph again, with the same workload. 'arch_local_irq_enable()' does not consume cpu cycles:
+![PMU with NMI](https://user-images.githubusercontent.com/14884975/126944445-5a13e94e-f56b-4451-8518-3752c6b76aa0.png)
+
