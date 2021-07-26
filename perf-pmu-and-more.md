@@ -26,3 +26,45 @@ The function 'arch_local_irq_enable()' is reported as hotspot. This is not corre
 3. Enable PMU NMI, take flamegraph again, with the same workload. 'arch_local_irq_enable()' does not consume cpu cycles:
 ![PMU with NMI](https://user-images.githubusercontent.com/14884975/126944445-5a13e94e-f56b-4451-8518-3752c6b76aa0.png)
 Flamegraph reveals more details.
+
+### PMU count and CPU core frequency
+The armv8 ARM stated that:
+```
+D7.1.5 Interaction with power saving operations
+All counters are subject to any changes in clock frequency, including clock stopping caused by the WFI and WFE
+instructions.
+```
+
+To verify the effect of WFI on PMU counter, add 'nohlt' kernel command line option:
+```
+      nohlt           [ARM,ARM64,MICROBLAZE,SH] Forces the kernel to busy wait
+                        in do_idle() and not use the arch_cpu_idle()
+                        implementation; requires CONFIG_GENERIC_IDLE_POLL_SETUP
+                        to be effective. This is useful on platforms where the
+                        sleep(SH) or wfi(ARM,ARM64) instructions do not work
+                        correctly or when doing power measurements to evalute
+                        the impact of the sleep instructions. This is also
+                        useful when using JTAG debugger.
+```
+The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
+
+1. Before using 'nohlt'
+```
+ perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+#           time             counts unit events
+     1.003414153          1,566,311      cycles:HG
+     2.003791908          1,553,536      cycles:HG
+     3.006013737            237,380      cycles:HG
+     4.006328508            228,316      cycles:HG
+     5.003238246          4,585,900      cycles:HG
+```
+2. After using 'nohlt':
+```
+ perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+#           time             counts unit events
+     1.000519692         3001624655      cycles:HG
+     2.001668706         3003405194      cycles:HG
+     3.002701721         3003090860      cycles:HG
+     4.003726775         3003070256      cycles:HG
+     5.001129248         2992205551      cycles:HG
+```
