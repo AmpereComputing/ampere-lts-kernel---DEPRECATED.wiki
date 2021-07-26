@@ -22,7 +22,7 @@ taskset -c 1 fio -name=fio-4k -filename=/dev/nvme1n1p1 -ioengine=libaio -runtime
 ```
 2. Take flamegraph on core 1. PMU uses normal IRQ. The flamegraph looks like:
 ![PMU irq is normal IRQ](https://user-images.githubusercontent.com/14884975/126944396-82a2f49b-ff9e-472a-86f2-06c32a1f9880.png)
-The function 'arch_local_irq_enable()' is reported as hotspot. This is not correct.
+The function 'arch_local_irq_enable()' is reported as hotspot. This is not correct if we read the [source code of _schedule()](https://elixir.bootlin.com/linux/v5.14-rc2/source/kernel/sched/core.c#L5836)
 3. Enable PMU NMI, take flamegraph again, with the same workload. 'arch_local_irq_enable()' does not consume cpu cycles:
 ![PMU with NMI](https://user-images.githubusercontent.com/14884975/126944445-5a13e94e-f56b-4451-8518-3752c6b76aa0.png)
-
+Flamegraph reveals more details.
