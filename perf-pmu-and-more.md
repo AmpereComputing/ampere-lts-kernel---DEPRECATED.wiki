@@ -34,7 +34,7 @@ D7.1.5 Interaction with power saving operations
 All counters are subject to any changes in clock frequency, including clock stopping caused by the WFI and WFE
 instructions.
 ```
-
+#### WFI 
 To verify the effect of WFI on PMU counter, add 'nohlt' kernel command line option:
 ```
       nohlt           [ARM,ARM64,MICROBLAZE,SH] Forces the kernel to busy wait
@@ -68,3 +68,47 @@ The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
      4.003726775         3003070256      cycles:HG
      5.001129248         2992205551      cycles:HG
 ```
+
+#### core frequency
+To set cpu frequency with cpupower tool, we need to enable CPPC in BIOS setting (ACPI -> enable cppc).
+1. Start busyloop workload on core1:
+```
+# cat busy_loop.c
+int main()
+{
+        int a;
+        while (1) {
+                a +=1;
+        }
+        return a;
+}
+
+# taskset -c 1 ./busy_loop
+```
+
+2. Set core 1 frequency to 2000MHz:
+```
+# cpupower -c 1 frequency-set -f 2000MHz
+Setting cpu: 1
+# perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+#           time             counts unit events
+     1.001030863         2014620143      cycles:HG
+     2.002016606         2014474554      cycles:HG
+     3.003067829         2014619365      cycles:HG
+     4.004119813         2014625377      cycles:HG
+     5.001781550         2007793324      cycles:HG
+``` 
+
+3. set core 1 frequency to 2500MHz
+```
+# cpupower -c 1 frequency-set -f 2500MHz
+Setting cpu: 1
+# perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+#           time             counts unit events
+     1.001028194         2540159685      cycles:HG
+     2.002133267         2540292430      cycles:HG
+     3.003167381         2540128894      cycles:HG
+     4.004215934         2540172479      cycles:HG
+     5.001826281         2531434800      cycles:HG
+```
+PMU cycles changes with cpu frequency.
