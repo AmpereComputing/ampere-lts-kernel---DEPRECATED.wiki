@@ -50,7 +50,7 @@ The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
 
 1. Before using 'nohlt'
 ```
- perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+ perf stat -e cycles:HG -I 1000 -C 1 sleep 5 (no workload on core 1, cpu idle)
 #           time             counts unit events
      1.003414153          1,566,311      cycles:HG
      2.003791908          1,553,536      cycles:HG
@@ -60,7 +60,7 @@ The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
 ```
 2. After using 'nohlt':
 ```
- perf stat -e cycles:HG -I 1000 -C 1 sleep 5
+ perf stat -e cycles:HG -I 1000 -C 1 sleep 5 (no workload on core 1)
 #           time             counts unit events
      1.000519692         3001624655      cycles:HG
      2.001668706         3003405194      cycles:HG
