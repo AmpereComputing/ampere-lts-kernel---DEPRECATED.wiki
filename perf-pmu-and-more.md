@@ -48,7 +48,7 @@ To verify the effect of WFI on PMU counter, add 'nohlt' kernel command line opti
 ```
 The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
 
-1. Before using 'nohlt'
+1. Before using 'nohlt', tested on Q80-30 CPU:
 ```
  perf stat -e cycles:HG -I 1000 -C 1 sleep 5 (no workload on core 1, cpu idle)
 #           time             counts unit events
@@ -58,7 +58,7 @@ The 'nohlt' option replaces 'wfi' instruction with 'yield' instruction.
      4.006328508            228,316      cycles:HG
      5.003238246          4,585,900      cycles:HG
 ```
-2. After using 'nohlt':
+2. After using 'nohlt', tested on Q80-30 CPU:
 ```
  perf stat -e cycles:HG -I 1000 -C 1 sleep 5 (no workload on core 1)
 #           time             counts unit events
