@@ -8,7 +8,8 @@ If PMU counter overflows when OS called irq_disabled(), the PMU irq cannot be ha
 
 There is a patch "[arm_pmu: Use NMI for perf interrupt](https://www.mail-archive.com/linux-kernel@vger.kernel.org/msg2273959.html)". which has been merged in [5.10 upstream kernel](https://github.com/torvalds/linux/commit/d8f6267f7ce5). This patch depends on the [pseudo-NMI patch in 5.1 kernel](https://github.com/torvalds/linux/commit/bc3c03ccb464). 
 
-The 5.10 LTS kernel support 'arm pmu NMI'. To enable, we need to:
+The 5.4 and 5.10 LTS kernel supports 'arm pmu NMI', with backported upstream patches.
+To enable, we need to:
 1. enable 'CONFIG_ARM64_PSEUDO_NMI'
 2. set 'irqchip.gicv3_pseudo_nmi=1' in kernel command line.
 When kernel boots, dmesg shows:
