@@ -6,7 +6,9 @@ Unlike x86, arm64 PMU irq is not architecturally NMI. Consequence is that perf s
 
 If PMU counter overflows when OS called irq_disabled(), the PMU irq cannot be handled until irq_enable() is called. So the sampled IP would likely be ‘arch_local_irq_enable()’. That is why perf shows 'arch_local_irq_enable()'  as hotspot – this is misleading.
 
-There is a patch "[arm_pmu: Use NMI for perf interrupt](https://www.mail-archive.com/linux-kernel@vger.kernel.org/msg2273959.html)". which has been merged in [5.10 upstream kernel](https://github.com/torvalds/linux/commit/d8f6267f7ce5). This patch depends on the [pseudo-NMI patch in 5.1 kernel](https://github.com/torvalds/linux/commit/bc3c03ccb464). 
+There is a patch "[arm_pmu: Use NMI for perf interrupt](https://www.mail-archive.com/linux-kernel@vger.kernel.org/msg2273959.html)". which has been merged in [5.10 upstream kernel](https://github.com/torvalds/linux/commit/d8f6267f7ce5). This patch depends on the [pseudo-NMI patch in 5.1 kernel](https://github.com/torvalds/linux/commit/bc3c03ccb464).
+
+Please note the patch [arm64: Fix cpuidle/suspend with pseudo-NMI enabled](<https://lore.kernel.org/linux-arm-kernel/20210615111227.2454465-1-maz@kernel.org/>) is also required to make PMU NMI work on 5.10 and 5.14 kernel.
 
 The 5.4 and 5.10 LTS kernel supports 'arm pmu NMI', with backported upstream patches.
 To enable, we need to:
