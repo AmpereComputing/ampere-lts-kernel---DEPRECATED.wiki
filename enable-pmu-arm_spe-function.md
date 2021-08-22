@@ -51,7 +51,7 @@ sudo perf record -c 1024 -e arm_spe_0/branch_filter=1,ts_enable=1,pct_enable=1,p
 sudo perf report --stdio
 ```
 
-Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-miss, remote-access as below:
+Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-miss, remote-access events as below:
 
 ```
 # Samples: 25  of event 'l1d-miss'
