@@ -1,3 +1,31 @@
+The commit of ffd3d18c20b8 ("perf tools: Add ARM Statistical Profiling Extensions (SPE) support") adds basic arm spe events support. And commit of a54ca19498 ("perf arm-spe: Support synthetic events") bring the perf tool arm spe events parsing capability.
+
+## SPE PMU Options
+
+| Options | Related ARM Register | Desc |
+|---------|----------|------|
+| ts_enable | PMSCR_EL1.TS | enable Timestamp sampling |
+| pa_enable | PMSCR_EL1.PA | enable physical address collecting |
+| pct_enable | PMSCR_EL1.PCT | enable physical timestamp collecting |
+| jitter | PMSIRR_EL1.RND | enable random jitter to sampling interval |
+| branch_filter | PMSFCR_EL1.B | Record all branch and exception return operations |
+| load_filter | PMSFCR_EL1.LD | Record all load operations, including vector loads and atomic operations that return data |
+| store_filter | PMSFCR_EL1.ST | Record all store operations, including vector stores and all atomic operations |
+| min_latency | PMSLATFR_EL1.MINLAT | defines the minimum total latency for filtered operations. Samples with a total latency less than MINLAT will not be recorded |
+
+## Perf SPE Events
+
+| Events | Desc |
+|--------|------|
+| l1d-miss | First level data cache missing event |
+| l1d-access | First level data cache accessing event |
+| llc-miss | Last level cache missing event |
+| llc-access | Last level cache accessing event |
+| tlb-miss | TLB missing event |
+| tlb-access | TLB accessing event |
+| branch-miss | branch missing event |
+| remote-access | load/store operations from another socket |
+
 ## How to enable
 
 1. Enable `CONFIG_ARM_SPE_PMU` in defconfig
@@ -19,12 +47,30 @@ To check if arm spe pmu is enabled, run `sudo perf list | grep -i arm_spe`:
 
 Run:
 ```
-sudo perf record -e arm_spe/ts_enable=1,pa_enable=1/ dd if=/dev/zero of=/dev/null count=10000
-sudo perf report --dump-raw-trace
+sudo perf record -c 1024 -e arm_spe_0/branch_filter=1,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=1,min_latency=0/ dd if=/dev/zero of=/dev/null count=10000
+sudo perf report --stdio
 ```
 
-Will get:
+Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-miss, remote-access as below:
 
 ```
-. ... ARM SPE data: size 1910208 bytes
+# Samples: 25  of event 'l1d-miss'
+# Event count (approx.): 25
+#
+# Children      Self  Command  Shared Object      Symbol                                 
+# ........  ........  .......  .................  .......................................
+#
+    52.00%    52.00%  dd       [kernel.kallsyms]  [k] perf_iterate_ctx.constprop.0
+    20.00%    20.00%  dd       [kernel.kallsyms]  [k] perf_event_mmap
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] __list_del_entry_valid
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] __perf_event_header__init_id.isra.0
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] __vma_adjust
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] copy_page
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] perf_iterate_sb
+     4.00%     4.00%  dd       [kernel.kallsyms]  [k] security_vm_enough_memory_mm
+     4.00%     4.00%  dd       ld-2.31.so         [.] _dl_start
 ```
+
+## Reference
+
+1. https://developer.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/PMSLATFR-EL1--Sampling-Latency-Filter-Register
