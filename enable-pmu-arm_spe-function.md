@@ -1,5 +1,7 @@
 The commit of ffd3d18c20b8 ("perf tools: Add ARM Statistical Profiling Extensions (SPE) support") adds basic arm spe events support. And commit of a54ca19498 ("perf arm-spe: Support synthetic events") bring the perf tool arm spe events parsing capability.
 
+The basic SPE patches has been backported to 5.4 and 5.10 kernel. But several SPE patches in 5.12 and 5.14 kernel are not backported yet. Please try to use latest upstream kernel to test SPE.
+
 ## SPE PMU Options
 
 | Options | Related ARM Register | Desc |
