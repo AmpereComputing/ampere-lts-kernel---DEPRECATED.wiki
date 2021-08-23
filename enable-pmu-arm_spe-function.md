@@ -39,7 +39,7 @@ If everything ok, you will see below log:
 [   20.235322] arm_spe_pmu arm,spe-v1: probed for CPUs 0-159 [max_record_sz 64, align 64, features 0x17]
 ```
 
-## Tests
+## Test with 5.10 and 5.4 kernel
 
 To check if arm spe pmu is enabled, run `sudo perf list | grep -i arm_spe`:
 
