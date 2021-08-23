@@ -75,7 +75,9 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
 
 ## Test with 5.14-rc7 kernel
 ```
-perf record -c 1024 -o spe.data -e arm_spe_0/branch_filter=0,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=0,min_latency=0/ -- numactl --physcpubind=1 --membind=1 cat /dev/zero | dd count=10G iflag=count_bytes | wc -c
+$ perf record -c 1024 -o spe.data -e arm_spe_0/branch_filter=0,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=0,min_latency=0/ -- numactl --physcpubind=1 --membind=1 cat /dev/zero | dd count=10G iflag=count_bytes | wc -c
+
+$ perf report --stdio -i ./spe.data
 
 # Samples: 14  of event 'remote-access'
 # Event count (approx.): 14
