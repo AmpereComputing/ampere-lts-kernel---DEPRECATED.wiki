@@ -73,6 +73,42 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
      4.00%     4.00%  dd       ld-2.31.so         [.] _dl_start
 ```
 
+## Test with 5.14-rc7 kernel
+```
+perf record -c 1024 -o spe.data -e arm_spe_0/branch_filter=0,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=0,min_latency=0/ -- numactl --physcpubind=1 --membind=1 cat /dev/zero | dd count=10G iflag=count_bytes | wc -c
+
+# Samples: 14  of event 'remote-access'
+# Event count (approx.): 14
+#
+# Children      Self  Command  Shared Object      Symbol
+# ........  ........  .......  .................  ..............................
+#
+    35.71%    35.71%  cat      [kernel.kallsyms]  [k] __arch_copy_from_user
+     7.14%     7.14%  cat      [kernel.kallsyms]  [k] _find_next_bit
+     7.14%     7.14%  cat      [kernel.kallsyms]  [k] alloc_empty_file
+     7.14%     7.14%  cat      [kernel.kallsyms]  [k] ktime_get
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] bitmap_list_string.isra.10
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] copy_page
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] lookup_fast
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] may_open
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] perf_event_exec
+     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] seq_put_decimal_ull_width
+
+
+# Samples: 402K of event 'memory'
+# Event count (approx.): 402205
+#
+# Children      Self  Command  Shared Object      Symbol
+# ........  ........  .......  .................  .......................................
+#
+     9.72%     9.72%  cat      [kernel.kallsyms]  [k] __arch_copy_from_user
+     6.92%     6.92%  cat      [kernel.kallsyms]  [k] __sched_text_start
+     5.08%     5.08%  cat      [kernel.kallsyms]  [k] update_load_avg
+     4.53%     4.53%  cat      [kernel.kallsyms]  [k] __update_load_avg_se
+```
+
 ## Reference
 
 1. https://developer.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/PMSLATFR-EL1--Sampling-Latency-Filter-Register
+2. ARM-ARM: Chapter D9 The Statistical Profiling Extension
+3. Blog more friendly to read than ARM-ARM: https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/statistical-profiling-extension-for-armv8-a
