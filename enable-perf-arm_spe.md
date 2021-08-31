@@ -76,6 +76,45 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
      4.00%     4.00%  dd       ld-2.31.so         [.] _dl_start
 ```
 
+Run:
+```
+sudo perf mem record -t store/load/ldst -- dd if=/dev/zero of=/dev/null count=10000
+sudo perf report --stdio --itrace=M
+```
+
+Will get:
+```
+# Samples: 60  of event 'memory'
+# Event count (approx.): 60
+#
+# Overhead  Command  Shared Object      Symbol                          
+# ........  .......  .................  ................................
+#
+    33.33%  dd       [kernel.kallsyms]  [k] perf_iterate_ctx.constprop.0
+    23.33%  dd       [kernel.kallsyms]  [k] copy_page
+    13.33%  dd       [kernel.kallsyms]  [k] perf_event_mmap
+     1.67%  dd       [kernel.kallsyms]  [k] PageHuge
+     1.67%  dd       [kernel.kallsyms]  [k] __mod_lruvec_state
+     1.67%  dd       [kernel.kallsyms]  [k] fput_many
+     1.67%  dd       [kernel.kallsyms]  [k] inode_permission
+     1.67%  dd       [kernel.kallsyms]  [k] kmem_cache_alloc
+     1.67%  dd       [kernel.kallsyms]  [k] lru_add_drain_cpu
+     1.67%  dd       [kernel.kallsyms]  [k] memcg_slab_post_alloc_hook
+     1.67%  dd       [kernel.kallsyms]  [k] release_pages
+     1.67%  dd       [kernel.kallsyms]  [k] selinux_inode_permission
+     1.67%  dd       [kernel.kallsyms]  [k] timestamp_truncate
+     1.67%  dd       [kernel.kallsyms]  [k] up_write
+     1.67%  dd       [kernel.kallsyms]  [k] vma_interval_tree_remove
+     1.67%  dd       ld-2.31.so         [.] _dl_relocate_object
+     1.67%  dd       ld-2.31.so         [.] _dl_setup_hash
+     1.67%  dd       ld-2.31.so         [.] _dl_start
+     1.67%  dd       ld-2.31.so         [.] do_lookup_x
+     1.67%  dd       libc-2.31.so       [.] _nl_normalize_codeset
+     1.67%  perf     [kernel.kallsyms]  [k] perf_event_exec
+```
+
+**Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4**
+
 ## Test with 5.14-rc7 kernel
 ```
 $ perf record -c 1024 -o spe.data -e arm_spe_0/branch_filter=0,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=0,min_latency=0/ -- numactl --physcpubind=1 --membind=1 cat /dev/zero | dd count=10G iflag=count_bytes | wc -c
