@@ -27,6 +27,9 @@ The basic SPE patches has been backported to 5.4 and 5.10 kernel. But several SP
 | tlb-access | TLB accessing event |
 | branch-miss | branch missing event |
 | remote-access | load/store operations from another socket |
+| spe-load | record memory load event |
+| spe-store | record memory store event |
+| spe-ldst | record memory load and store event |
 
 ## How to enable
 
