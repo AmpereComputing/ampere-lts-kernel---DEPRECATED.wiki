@@ -27,9 +27,9 @@ The basic SPE patches has been backported to 5.4 and 5.10 kernel. But several SP
 | tlb-access | TLB accessing event |
 | branch-miss | branch missing event |
 | remote-access | load/store operations from another socket |
-| spe-load | record memory load event |
-| spe-store | record memory store event |
-| spe-ldst | record memory load and store event |
+| spe-load | aux trace to record memory load operations |
+| spe-store | aux trace to record memory store operations |
+| spe-ldst | aux trace to record both memory load and store operations |
 
 ## How to enable
 
@@ -113,7 +113,7 @@ Will get:
      1.67%  perf     [kernel.kallsyms]  [k] perf_event_exec
 ```
 
-**Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4**
+**Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4 now**
 
 ## Test with 5.14-rc7 kernel
 ```
