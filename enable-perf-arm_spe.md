@@ -1,6 +1,5 @@
-The commit of ffd3d18c20b8 ("perf tools: Add ARM Statistical Profiling Extensions (SPE) support") adds basic arm spe events support. And commit of a54ca19498 ("perf arm-spe: Support synthetic events") bring the perf tool arm spe events parsing capability.
-
-The basic SPE patches has been backported to 5.4 and 5.10 kernel. But several SPE patches in 5.12 and 5.14 kernel are not backported yet. Please try to use latest upstream kernel to test SPE.
+Linux 5.14 kernel recently merged a serial of patches for perf-tool arm_spe support. We backported arm_spe patches from 5.14 kernel to 5.10 LTS kernel.
+5.4 kernel only support basic arm_spe features.
 
 ## SPE PMU Options
 
@@ -75,6 +74,10 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
      4.00%     4.00%  dd       [kernel.kallsyms]  [k] security_vm_enough_memory_mm
      4.00%     4.00%  dd       ld-2.31.so         [.] _dl_start
 ```
+
+## perf mem (report | record)
+
+
 
 Run:
 ```
