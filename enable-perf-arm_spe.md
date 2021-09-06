@@ -77,85 +77,83 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
 
 ## perf mem (report | record)
 
+*perf mem* can be used to profiling memory access. The perf mem command is a wrapper around perf record/report. It passes the
+right options to the report and record commands.
 
+Here is an exampling on 5.10 LTS kernel. We use 'lat_mem_rd' test in lmbench to trigger memory access for different memory hierarchy.  
 
-Run:
+Case 1: access local dram:
 ```
-sudo perf mem record -t store/load/ldst -- dd if=/dev/zero of=/dev/null count=10000
-sudo perf report --stdio --itrace=M
+# bind lat_mem_rd on core0, memory allocated on node0 (local), stride=2048-byte, buffer size=2048MB
+# use perf memory to profile load instruction
+
+$ perf mem record -t load -o perf.data.local -- numactl --cpubind=0 --membind=0  ./lat_mem_rd -N 1 2048 2048
+
+$ perf mem report -i perf.data.local
+Available samples
+0 arm_spe_0/ts_enable=1,load_filter=1,store_filter=0,min_latency=30/                                                                          
+0 dummy:u                                                                                                                                     
+1M l1d-miss                                                                                                                                   
+3M l1d-access                                                                                                                                 
+251K llc-miss                                                                                                                                 
+251K llc-access                                                                                                                               
+123 tlb-miss                                                                                                                                  
+3M tlb-access                                                                                                                                 
+0 branch-miss                                                                                                                                 
+237 remote-access   <----- only 237 remote-access samples                                                                                                                          
+3M memory
 ```
 
-Will get:
+Display 'remote-access' samples:
 ```
-# Samples: 60  of event 'memory'
-# Event count (approx.): 60
-#
-# Overhead  Command  Shared Object      Symbol                          
-# ........  .......  .................  ................................
-#
-    33.33%  dd       [kernel.kallsyms]  [k] perf_iterate_ctx.constprop.0
-    23.33%  dd       [kernel.kallsyms]  [k] copy_page
-    13.33%  dd       [kernel.kallsyms]  [k] perf_event_mmap
-     1.67%  dd       [kernel.kallsyms]  [k] PageHuge
-     1.67%  dd       [kernel.kallsyms]  [k] __mod_lruvec_state
-     1.67%  dd       [kernel.kallsyms]  [k] fput_many
-     1.67%  dd       [kernel.kallsyms]  [k] inode_permission
-     1.67%  dd       [kernel.kallsyms]  [k] kmem_cache_alloc
-     1.67%  dd       [kernel.kallsyms]  [k] lru_add_drain_cpu
-     1.67%  dd       [kernel.kallsyms]  [k] memcg_slab_post_alloc_hook
-     1.67%  dd       [kernel.kallsyms]  [k] release_pages
-     1.67%  dd       [kernel.kallsyms]  [k] selinux_inode_permission
-     1.67%  dd       [kernel.kallsyms]  [k] timestamp_truncate
-     1.67%  dd       [kernel.kallsyms]  [k] up_write
-     1.67%  dd       [kernel.kallsyms]  [k] vma_interval_tree_remove
-     1.67%  dd       ld-2.31.so         [.] _dl_relocate_object
-     1.67%  dd       ld-2.31.so         [.] _dl_setup_hash
-     1.67%  dd       ld-2.31.so         [.] _dl_start
-     1.67%  dd       ld-2.31.so         [.] do_lookup_x
-     1.67%  dd       libc-2.31.so       [.] _nl_normalize_codeset
-     1.67%  perf     [kernel.kallsyms]  [k] perf_event_exec
+Samples: 237  of event 'remote-access', Event count (approx.): 237
+  Overhead       Samples  Local Weight  Memory access                               Symbol                                  Shared Object          Data Symbol                                Data Object          Snoop         TLB access
+    2.11%           5            0                      L3 or Remote Cache (1 hop) miss  [k] trigger_load_balance         [kernel.kallsyms]      [k] nohz+0x200                           [kernel.kallsyms]    N/A            Walker hit
+   1.27%            3            0                      L3 or Remote Cache (1 hop) miss  [.] do_lookup_x                        ld-2.28.so                [.] 0x0000ffff944d04a0                 libc-2.28.so            N/A            Walker miss
+   1.27%            3            0                      L3 or Remote Cache (1 hop) miss  [k] dup_mm                             [kernel.kallsyms]     [k] elf_format+0x10                      [kernel.kallsyms]    N/A           Walker hit
+   1.27%            3            0                      L3 or Remote Cache (1 hop) miss  [k] idle_cpu                              [kernel.kallsyms]     [k] 0xffff427b3a52dd44                [kernel.kallsyms]    N/A           Walker hit
+```
+
+Case 2: access remote dram:
+
+```
+# bind lat_mem_rd on core0, memory allocated on node1 (remote), stride=2048-byte, buffer size=2048MB
+# use perf memory to profile load instruction
+
+$ perf mem record -t load -o perf.data.remote -- numactl --cpubind=0 --membind=1  ./lat_mem_rd -N 1 2048 2048
+
+$ perf mem report -i perf.data.remote
+Available samples
+0 arm_spe_0/ts_enable=1,load_filter=1,store_filter=0,min_latency=30/                                                                                                                                               
+0 dummy:u                                                                                                                                                                                                          
+836K l1d-miss                                                                                                                                                                                                      
+2M l1d-access                                                                                                                                                                                                      
+64K llc-miss                                                                                                                                                                                                       
+64K llc-access                                                                                                                                                                                                     
+117 tlb-miss                                                                                                                                                                                                       
+2M tlb-access                                                                                                                                                                                                      
+0 branch-miss                                                                                                                                                                                                      
+64K remote-access  <------------ 64K remote-access !!                                                                                                                                                                                                 
+2M memory
+```
+
+Display remote-access samples
+```
+
+Samples: 64K of event 'remote-access', Event count (approx.): 64239
+  Overhead       Samples  Local Weight  Memory access                               Symbol                                  Shared Object          Data Symbol                                Data Object          Snoop         TLB access
+     0.09%            57          0                     L3 or Remote Cache (1 hop) miss  [.] benchmark_loads                  lat_mem_rd          [.] 0x0000ffff14234000                  [unknown]            N/A           Walker hit
+     0.08%            52          0                     L3 or Remote Cache (1 hop) miss  [.] benchmark_loads                  lat_mem_rd          [.] 0x0000ffff14222000                  [unknown]            N/A           Walker hit
+     0.08%            51          0                     L3 or Remote Cache (1 hop) miss  [.] benchmark_loads                  lat_mem_rd          [.] 0x0000ffff14230000                  [unknown]            N/A           Walker hit
+
 ```
 
 **Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4 now**
 
-## Test with 5.14-rc7 kernel
-```
-$ perf record -c 1024 -o spe.data -e arm_spe_0/branch_filter=0,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=0,min_latency=0/ -- numactl --physcpubind=1 --membind=1 cat /dev/zero | dd count=10G iflag=count_bytes | wc -c
-
-$ perf report --stdio -i ./spe.data
-
-# Samples: 14  of event 'remote-access'
-# Event count (approx.): 14
-#
-# Children      Self  Command  Shared Object      Symbol
-# ........  ........  .......  .................  ..............................
-#
-    35.71%    35.71%  cat      [kernel.kallsyms]  [k] __arch_copy_from_user
-     7.14%     7.14%  cat      [kernel.kallsyms]  [k] _find_next_bit
-     7.14%     7.14%  cat      [kernel.kallsyms]  [k] alloc_empty_file
-     7.14%     7.14%  cat      [kernel.kallsyms]  [k] ktime_get
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] bitmap_list_string.isra.10
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] copy_page
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] lookup_fast
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] may_open
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] perf_event_exec
-     7.14%     7.14%  numactl  [kernel.kallsyms]  [k] seq_put_decimal_ull_width
-
-
-# Samples: 402K of event 'memory'
-# Event count (approx.): 402205
-#
-# Children      Self  Command  Shared Object      Symbol
-# ........  ........  .......  .................  .......................................
-#
-     9.72%     9.72%  cat      [kernel.kallsyms]  [k] __arch_copy_from_user
-     6.92%     6.92%  cat      [kernel.kallsyms]  [k] __sched_text_start
-     5.08%     5.08%  cat      [kernel.kallsyms]  [k] update_load_avg
-     4.53%     4.53%  cat      [kernel.kallsyms]  [k] __update_load_avg_se
-```
 
 ## Reference
 
 1. https://developer.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/PMSLATFR-EL1--Sampling-Latency-Filter-Register
 2. ARM-ARM: Chapter D9 The Statistical Profiling Extension
 3. Blog more friendly to read than ARM-ARM: https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/statistical-profiling-extension-for-armv8-a
+4. Patch to enable 'perf mem record': https://lwn.net/Articles/526099/
