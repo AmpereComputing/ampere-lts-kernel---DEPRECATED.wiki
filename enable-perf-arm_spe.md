@@ -77,12 +77,11 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
 
 ## perf mem (report | record)
 
-*perf mem* can be used to profiling memory access. The perf mem command is a wrapper around perf record/report. It passes the
-right options to the report and record commands.
+*perf mem* can be used to profiling memory access. The perf mem command is a wrapper around perf record/report. It passes the right options to the report and record commands. On arm64, the perf mem commands are based on arm_spe.
 
-Here is an exampling on 5.10 LTS kernel. We use 'lat_mem_rd' test in lmbench to trigger memory access for different memory hierarchy.  
+Here is an example on 5.10 LTS kernel. We profile 'lat_mem_rd' test in lmbench as workload, which triggers memory access for different memory hierarchy.  
 
-Case 1: access local dram:
+Case 1: access local memory:
 ```
 # bind lat_mem_rd on core0, memory allocated on node0 (local), stride=2048-byte, buffer size=2048MB
 # use perf memory to profile load instruction
@@ -114,7 +113,7 @@ Samples: 237  of event 'remote-access', Event count (approx.): 237
    1.27%            3            0                      L3 or Remote Cache (1 hop) miss  [k] idle_cpu                              [kernel.kallsyms]     [k] 0xffff427b3a52dd44                [kernel.kallsyms]    N/A           Walker hit
 ```
 
-Case 2: access remote dram:
+Case 2: access remote memory:
 
 ```
 # bind lat_mem_rd on core0, memory allocated on node1 (remote), stride=2048-byte, buffer size=2048MB
@@ -148,6 +147,8 @@ Samples: 64K of event 'remote-access', Event count (approx.): 64239
 
 ```
 
+The *Data Symbol* field is interesting. It shows the virtual memory address triggers remote-access. Refers to [4],[5] for details on 'perf mem'.
+
 **Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4 now**
 
 
@@ -157,3 +158,4 @@ Samples: 64K of event 'remote-access', Event count (approx.): 64239
 2. ARM-ARM: Chapter D9 The Statistical Profiling Extension
 3. Blog more friendly to read than ARM-ARM: https://community.arm.com/developer/ip-products/processors/b/processors-ip-blog/posts/statistical-profiling-extension-for-armv8-a
 4. Patch to enable 'perf mem record': https://lwn.net/Articles/526099/
+5. Doc on 'perf mem': https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/8/html/monitoring_and_managing_system_status_and_performance/profiling-memory-accesses-with-perf-mem_monitoring-and-managing-system-status-and-performance
