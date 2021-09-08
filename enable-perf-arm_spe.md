@@ -43,6 +43,8 @@ spe-load     : available
 spe-store    : available
 spe-ldst     : available
 ```
+| Events | Desc |
+|--------|------|
 | spe-load | aux trace to record memory load operations |
 | spe-store | aux trace to record memory store operations |
 | spe-ldst | aux trace to record both memory load and store operations |
