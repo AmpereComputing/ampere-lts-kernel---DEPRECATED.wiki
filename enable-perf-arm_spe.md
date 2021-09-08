@@ -1,6 +1,17 @@
 Linux 5.14 kernel recently merged a serial of patches for perf-tool arm_spe. We backported arm_spe patches from 5.14 kernel to 5.10 LTS kernel.
 5.4 kernel only support basic arm_spe features.
 
+## How to enable
+
+1. Enable `CONFIG_ARM_SPE_PMU` in defconfig
+2. add `kpti=off` option in kernel cmdline
+
+If everything ok, you will see below log:
+
+```
+[   20.235322] arm_spe_pmu arm,spe-v1: probed for CPUs 0-159 [max_record_sz 64, align 64, features 0x17]
+```
+
 ## SPE PMU Options
 
 SPE sampling can be invoked with *perf record* command, e.g:
@@ -49,19 +60,7 @@ spe-ldst     : available
 | spe-store | aux trace to record memory store operations |
 | spe-ldst | aux trace to record both memory load and store operations |
 
-
-## How to enable
-
-1. Enable `CONFIG_ARM_SPE_PMU` in defconfig
-2. add `kpti=off` option in kernel cmdline
-
-If everything ok, you will see below log:
-
-```
-[   20.235322] arm_spe_pmu arm,spe-v1: probed for CPUs 0-159 [max_record_sz 64, align 64, features 0x17]
-```
-
-## Test with 5.10 and 5.4 kernel
+## Invoke arm-spe sampling with *perf record*
 
 To check if arm spe pmu is enabled, run `sudo perf list | grep -i arm_spe`:
 
