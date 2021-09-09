@@ -1,5 +1,10 @@
 Linux 5.14 kernel recently merged a serial of patches for perf-tool arm_spe. We backported arm_spe patches from 5.14 kernel to 5.10 LTS kernel.
-5.4 kernel only support basic arm_spe features.
+
+The arm_spe support in kernel has two parts:
+1. spe_pmu driver: drivers/perf/arm_spe_pmu.c
+2. perf-tool: tools/perf/
+
+Most of the upstream arm_spe_pmu.c patches exists in 5.4 LTS, but perf-tool in 5.4 kernel only support basic spe features for now. It is safe to build perf tool using 5.10 or 5.14 kernel source, and use with 5.4 kernel. 
 
 ## How to enable
 
