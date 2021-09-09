@@ -104,13 +104,13 @@ Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-m
 *perf mem* can be used to profiling memory access. The perf mem command is a wrapper around perf record/report. It passes the right options to the report and record commands. On arm64, the perf mem commands are based on arm_spe.
 
 ```
-As an example, this perf mem record command:
+As an example, this perf mem record command tries to sampling load instructions with latency >= 400-cycle
 
 # perf mem record -C 1 --ldlat 400 -t load -- numactl -C 1 --membind=0 ./lat_mem_rd -N 1 2 128
 
-It is similar with:
+It is similar to:
 
-perf record -C 1 -d -e arm_spe_0/ts_enable=1,load_filter=1,store_filter=0,min_latency=400/ -- numactl -C 1 --membind=0  ./lat_mem_rd -N 1 2 128
+# perf record -C 1 -d -e arm_spe_0/ts_enable=1,load_filter=1,store_filter=0,min_latency=400/ -- numactl -C 1 --membind=0  ./lat_mem_rd -N 1 2 128
 
 ```
 
