@@ -17,6 +17,21 @@ If everything ok, you will see below log:
 [   20.235322] arm_spe_pmu arm,spe-v1: probed for CPUs 0-159 [max_record_sz 64, align 64, features 0x17]
 ```
 
+## How to use
+
+There are two ways to use arm-spe with perf-tool.
+
+1. perf record/report
+```
+perf record -e arm_spe_0/branch_filter=1,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=1,min_latency=0/ -- <cmd>
+```
+
+2. perf mem record/report
+
+*perf mem record/report* wraps around 'perf record/report', so that we don't have to specify very long command line options . However at the time of writing, *perf mem* is still in development, there are some bugs. 
+
+Also, a more advanced usage is to dump the arm-spe record with 'perf script -D'. 
+
 ## SPE PMU Options
 
 SPE sampling can be invoked with *perf record* command, e.g:
@@ -75,8 +90,8 @@ To check if arm spe pmu is enabled, run `sudo perf list | grep -i arm_spe`:
 
 Run:
 ```
-sudo perf record -c 1024 -e arm_spe_0/branch_filter=1,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=1,min_latency=0/ dd if=/dev/zero of=/dev/null count=10000
-sudo perf report --stdio
+perf record -c 1024 -e arm_spe_0/branch_filter=1,ts_enable=1,pct_enable=1,pa_enable=1,load_filter=1,jitter=1,store_filter=1,min_latency=0/ dd if=/dev/zero of=/dev/null count=10000
+perf report --stdio
 ```
 
 Will get l1d-miss/l1d-access, llc-miss/llc-access, tlb-miss/tlb-access, branch-miss, remote-access events as below:
@@ -189,9 +204,23 @@ The *Data Symbol* field is interesting. It shows the virtual memory address trig
 
 ## Advance usage
 
-perf mem
+Currently *perf mem* has some bug, e.g, it cannot show physical address of data access:
 
+```
+# record load operation with latency >= 400, and record the physical address with -p option
+perf mem record -C 1 -p --ldlat=400 -t load -- numactl -C 1 --membind=1  ./lat_mem_rd -N 1 1 16
+perf mem report -p
+<result shows the physical address is 0x000000 >
+```
 
+We can workaround, specifying *pa_enable=1* with perf record. 
+
+```
+perf record -C 1 -d -e arm_spe_0/ts_enable=1,pa_enable=1,load_filter=1,store_filter=0,min_latency=400/ -- numactl -C 1 --membind=1  ./lat_mem_rd -N 1 1 16
+perf mem report -p
+
+will display physical address of load. This is useful to identify remote access.
+```
 
 ## Reference
 
