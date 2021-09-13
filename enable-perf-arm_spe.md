@@ -187,6 +187,12 @@ The *Data Symbol* field is interesting. It shows the virtual memory address trig
 **Note: "perf mem record -t ldst" is not support in 5.10 and 5.14-rc4 now**
 
 
+## Advance usage
+
+perf mem
+
+
+
 ## Reference
 
 1. https://developer.arm.com/documentation/ddi0595/2020-12/AArch64-Registers/PMSLATFR-EL1--Sampling-Latency-Filter-Register
