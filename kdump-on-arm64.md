@@ -9,7 +9,8 @@ In case 1), arm64 kernel by default reserves memory in region bellow 4GB (a.k.a.
 If for some reason there is no enough space in low region, reservation fails.
 
 We backported bellow patches from: https://lkml.org/lkml/2021/1/30/53, to make 5.4 and 5.10 LTS kernel supports reservation above 4GB.
-(These patches are not merged to upstream)
+(These patches are not merged to upstream):
+```
 0001-x86-kdump-move-reserve_crashkernel-_low-into-crash_c.patch
 0002-arm64-kdump-introduce-some-macroes-for-crash-kernel-.patch
 0003-arm64-kdump-reimplement-crashkernel-X.patch
@@ -17,6 +18,7 @@ We backported bellow patches from: https://lkml.org/lkml/2021/1/30/53, to make 5
 0005-arm64-kdump-add-memory-for-devices-by-DT-property-li.patch
 0006-kdump-update-Documentation-about-crashkernel.patch
 0007-arm64-kdump-remove-dependency-on-arm64_dma32_phys_li.patch
+```
 
 Recommended kernel option:
 ----------------------------------
@@ -71,3 +73,15 @@ This size depends on how much memory the crash kernel may use in low region, e.g
 		 */
 		low_size = max(swiotlb_size_or_default() + (8UL << 20), 256UL << 20);
 ```
+
+[2]: LTS 5.4 kernel patches:
+
+12b62d24d2f6 arm64: kexec_file: add crash dump support
+dc68409ae05a libfdt: include fdt_addresses.c
+2471c317ff78 arm64: kdump: remove dependency on arm64_dma32_phys_limit
+da09afd8cc1c kdump: update Documentation about crashkernel
+57917df7bfba arm64: kdump: add memory for devices by DT property linux,usable-memory-range
+ab5cd9074801 x86, arm64: Add ARCH_WANT_RESERVE_CRASH_KERNEL config
+039507e1290e arm64: kdump: reimplement crashkernel=X
+99bff284ee7a arm64: kdump: introduce some macroes for crash kernel reservation
+3121eb3b635a x86: kdump: move reserve_crashkernel[_low]() into crash_core.c
