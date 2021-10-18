@@ -34,9 +34,10 @@ Optional patch:
 ------------------------------
 Centos-8.3 kexec-tools(2.0.22) by default uses kexec_file_load() syscall.
 These two patches add Kexec_file crashdump support in kernel. Otherwise, kexec cannot load crashkernel.
-
+```
 0008-libfdt-include-fdt_addresses.c.patch
 0009-arm64-kexec_file-add-crash-dump-support.patch
+```
 
 If your kexec-tools does not use kexec_file_load() to load crashkernel, just ignore these two patches.
 
