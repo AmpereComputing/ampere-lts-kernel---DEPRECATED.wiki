@@ -1,4 +1,5 @@
 Refer to: https://www.kernel.org/doc/Documentation/admin-guide/kdump/kdump.rst
+
 There are two ways to reserve crashkernel memory:
 
 1. crashkernel=size. The crashkernel region can be automatically placed by the system kernel at run time.
@@ -8,7 +9,7 @@ In case 1), arm64 kernel by default reserves memory in region bellow 4GB (a.k.a.
 If for some reason there is no enough space in low region, reservation fails.
 
 We backported bellow patches from: https://lkml.org/lkml/2021/1/30/53, to make 5.4 and 5.10 LTS kernel supports reservation above 4GB.
-
+(These patches are not merged to upstream)
 0001-x86-kdump-move-reserve_crashkernel-_low-into-crash_c.patch
 0002-arm64-kdump-introduce-some-macroes-for-crash-kernel-.patch
 0003-arm64-kdump-reimplement-crashkernel-X.patch
@@ -36,6 +37,8 @@ These two patches add Kexec_file crashdump support in kernel. Otherwise, kexec c
 0009-arm64-kexec_file-add-crash-dump-support.patch
 
 If your kexec-tools does not use kexec_file_load() to load crashkernel, just ignore these two patches.
+
+To support kexec_file_load(), also enable 'CONFIG_KEXEC_FILE'.
 
 kernel option details:
 -------------------------
