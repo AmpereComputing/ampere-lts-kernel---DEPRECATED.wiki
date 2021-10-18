@@ -1,9 +1,10 @@
 Refer to: https://www.kernel.org/doc/Documentation/admin-guide/kdump/kdump.rst
 There are two ways to reserve crashkernel memory:
-	a) crashkernel=size. The crashkernel region can be automatically placed by the system kernel at run time.
-	b) crashkernel=size@offset. User specify offset. If memory [offset, offset+size] is used, reservation may fail.
 
-In case a), arm64 kernel by default reserves memory in region bellow 4GB (a.k.a. low region).
+1. crashkernel=size. The crashkernel region can be automatically placed by the system kernel at run time.
+2. crashkernel=size@offset. User specify offset. If memory [offset, offset+size] is used, reservation may fail.
+
+In case 1), arm64 kernel by default reserves memory in region bellow 4GB (a.k.a. low region).
 If for some reason there is no enough space in low region, reservation fails.
 
 We backported bellow patches from: https://lkml.org/lkml/2021/1/30/53, to make 5.4 and 5.10 LTS kernel supports reservation above 4GB.
@@ -39,10 +40,29 @@ If your kexec-tools does not use kexec_file_load() to load crashkernel, just ign
 kernel option details:
 -------------------------
 1) If set option: "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M"
-By default, "Kernel will allocate at least 256M memory below 4G automatically if crashkernel=Y,low is not specified."
+By default, "Kernel will allocate at least 256M memory below 4G automatically if crashkernel=Y,low is not specified." [1]
 On some platforms, this automatical allocation may fail:
 "Cannot reserve 256MB crashkernel low memory, please try smaller size".
 
 2) If above error, try allocating smaller size in low region:
 E.g: "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M crashkernel=16M,low"
 This size depends on how much memory the crash kernel may use in low region, e.g, for DMA buffer.
+
+Reference:
+----------------
+[1]: https://github.com/AmpereComputing/ampere-lts-kernel/blob/linux-5.4.y/kernel/crash_core.c#L343
+```
+	/* crashkernel=Y,low */
+	ret = parse_crashkernel_low(boot_command_line, low_mem_limit, &low_size, &base);
+	if (ret) {
+		/*
+		 * two parts from kernel/dma/swiotlb.c:
+		 * -swiotlb size: user-specified with swiotlb= or default.
+		 *
+		 * -swiotlb overflow buffer: now hardcoded to 32k. We round it
+		 * to 8M for other buffers that may need to stay low too. Also
+		 * make sure we allocate enough extra low memory so that we
+		 * don't run out of DMA buffers for 32-bit devices.
+		 */
+		low_size = max(swiotlb_size_or_default() + (8UL << 20), 256UL << 20);
+```
