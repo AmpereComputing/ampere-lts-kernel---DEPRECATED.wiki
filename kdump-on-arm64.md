@@ -48,9 +48,11 @@ On some platforms, this automatical allocation may fail:
 E.g: "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M crashkernel=16M,low"
 This size depends on how much memory the crash kernel may use in low region, e.g, for DMA buffer.
 
-Reference:
-----------------
-[1]: https://github.com/AmpereComputing/ampere-lts-kernel/blob/linux-5.4.y/kernel/crash_core.c#L343
+### Reference:
+
+[1]: [kernel by default reserve 256MB in low region](https://github.com/AmpereComputing/ampere-lts-kernel/blob/linux-5.4.y/kernel/crash_core.c#L343)
+
+
 ```
 	/* crashkernel=Y,low */
 	ret = parse_crashkernel_low(boot_command_line, low_mem_limit, &low_size, &base);
