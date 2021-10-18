@@ -76,6 +76,7 @@ This size depends on how much memory the crash kernel may use in low region, e.g
 
 [2]: LTS 5.4 kernel patches:
 
+```
 12b62d24d2f6 arm64: kexec_file: add crash dump support
 dc68409ae05a libfdt: include fdt_addresses.c
 2471c317ff78 arm64: kdump: remove dependency on arm64_dma32_phys_limit
@@ -85,3 +86,4 @@ ab5cd9074801 x86, arm64: Add ARCH_WANT_RESERVE_CRASH_KERNEL config
 039507e1290e arm64: kdump: reimplement crashkernel=X
 99bff284ee7a arm64: kdump: introduce some macroes for crash kernel reservation
 3121eb3b635a x86: kdump: move reserve_crashkernel[_low]() into crash_core.c
+```
