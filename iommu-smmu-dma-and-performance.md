@@ -182,6 +182,38 @@ struct iommu_domain *iommu_domain_alloc(struct bus_type *bus)
 
 To summarize, default domain is used by kernel dma-api. VFIO allocates domain with type IOMMU_DOMAIN_UNMANAGED.
 
+To check, if setting iommu.passthrough=1:
+```
+# find /sys/kernel/iommu_groups -name type -type f -exec cat {} \;
+identity
+identity
+identity
+... ...
+```
+
+if setting iommu.passthrough=0:
+```
+# find /sys/kernel/iommu_groups -name type -type f -exec cat {} \;
+DMA
+DMA
+... ...
+```
+
+#### SMMUv3 is configured as STE bypass mode when iommu.passthrough=1
+https://patchwork.kernel.org/project/linux-arm-kernel/patch/1489178976-15353-5-git-send-email-will.deacon@arm.com/
+```
+An identity domain is created by placing the corresponding stream table
+entries into "bypass" mode, which allows transactions to flow through
+the SMMU without any translation.
+```
+https://github.com/torvalds/linux/blob/v5.16-rc4/drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c#L2167
+```
+	if (domain->type == IOMMU_DOMAIN_IDENTITY) {
+		smmu_domain->stage = ARM_SMMU_DOMAIN_BYPASS;
+		return 0;
+	}
+```
+
 ### Reference
 
 https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html
