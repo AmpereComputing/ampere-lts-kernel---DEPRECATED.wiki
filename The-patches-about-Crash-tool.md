@@ -7,3 +7,7 @@ We suggest you can use the latest crash code, at least including these patches:
  **01689f3 arm64: use the vmcore info to get module/vmalloc/vmemmap ranges****
 
  **e397e1b arm64: update the modules/vmalloc/vmemmap ranges****
+
+
+The git tree of Crash:
+ https://github.com/crash-utility/crash.git
