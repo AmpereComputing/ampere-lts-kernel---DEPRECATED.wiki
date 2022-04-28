@@ -17,11 +17,12 @@ We backported patches from: "[[PATCH v14 00/11] support reserving crashkernel ab
 
 Why kdump so error-prone?
 ------------------------
-Quote from Bowen's comments, kdump involves a long chain, any node fails, kdump fails. And arm64 kdump(crashkernel) features are still improving and updating.
+* Quote from Bowen's comments, kdump involves a long chain, any node fails, kdump fails. 
 ```
-Primary kernel -> kexec tool (and its config) -> secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
+Primary kernel (reserve memory for crashkernel) -> kexec tool (and its config) -> triggers kdump (panic, etc) ->secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
 ```
-Try using latest version of user space tools if possible. Reporting issues to us.
+* arm64 kdump(crashkernel) features are still improving and updating. Try using latest version of user space tools if possible. Reporting issues to us to upstream mailing list.
+* Secondary kernel usually booting in a limited environment (e.g, kernel panic)
 
 Recommended kernel option:
 ----------------------------------
@@ -31,6 +32,14 @@ From dmesg:
 ```
 [    0.000000] Reserving 16MB of low memory at 3052MB for crashkernel (low RAM limit: 4096MB) //Note, offset and size may be different
 [    0.000000] Reserving 768MB of memory at 67370240MB for crashkernel (System RAM: 523009MB) //Note, offset and size may be different
+```
+
+Why reserve crashkernel memory in low region
+--------------------------------------------
+The secondary kernel cannot work, if kernel needs device using 32-bit DMA resources and this device is NOT behind IOMMU.
+Otherwise, we don't need reserve in low region, and kdump can work.
+```
+crashkernel=4G,high crashkernel=0,low
 ```
 
 Optional patch: 
