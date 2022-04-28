@@ -6,24 +6,24 @@ There are two ways to reserve crashkernel memory:
 2. crashkernel=size@offset. User specify offset. If memory [offset, offset+size] is used, reservation may fail.
 
 In case 1), arm64 kernel by default reserves memory in region bellow 4GB (a.k.a. low region).
-If for some reason there is no enough space in low region, reservation fails.
+If for some reason there is no enough space in low region, reservation fails. On Altra Mt.Jade, reserving >256MB memory in low region may very likely fail, since Altra by design has limited system memory bellow 4GB address space.
 
-We backported bellow patches from: https://lkml.org/lkml/2021/1/30/53, to make 5.4 and 5.10 LTS kernel supports reservation above 4GB.
-(These patches are not merged to upstream):
+We backported patches from: "[[PATCH v14 00/11] support reserving crashkernel above 4G on arm64 kdump](https://lkml.org/lkml/2021/1/30/53)", to make 5.4 and 5.10 LTS kernel supports reservation above 4GB.
+
+Update on 2022/04/28: Above patchset has been updated to [[PATCH v21 0/5]](https://lkml.org/lkml/2022/2/26/350). We backported it to [5.15 Longterm kernel](https://github.com/AmpereComputing/ampere-lts-kernel/pull/165). This patchset requires user space kexec-tool patch [arm64: support more than one crash kernel regions](https://github.com/horms/kexec-tools/commit/b5a34a20984c4ad27cc5054d9957af8130b42a50). Please update your kexec-tool to latest version (**/sbin/kexec** and **/sbin/vmcore-dmesg**).
+
+Why kdump so error-prone?
+------------------------
+Quote from Bowen's comments, kdump involves a long chain, any node fails, kdump fails. And arm64 kdump(crashkernel) features are still improving and updating.
 ```
-0001-x86-kdump-move-reserve_crashkernel-_low-into-crash_c.patch
-0002-arm64-kdump-introduce-some-macroes-for-crash-kernel-.patch
-0003-arm64-kdump-reimplement-crashkernel-X.patch
-0004-x86-arm64-Add-ARCH_WANT_RESERVE_CRASH_KERNEL-config.patch
-0005-arm64-kdump-add-memory-for-devices-by-DT-property-li.patch
-0006-kdump-update-Documentation-about-crashkernel.patch
-0007-arm64-kdump-remove-dependency-on-arm64_dma32_phys_li.patch
+Primary kernel -> kexec tool (and its config) -> secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
 ```
+Try using latest version of user space tools if possible. Reporting issues to us.
 
 Recommended kernel option:
 ----------------------------------
 "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M crashkernel=16M,low"
-This option tries to reserved 16MB bellow 4G, and 768MB above 4G.
+This option tries to reserved 16MB bellow 4G, and 768MB above 4G if system RAM>128G.
 From dmesg:
 ```
 [    0.000000] Reserving 16MB of low memory at 3052MB for crashkernel (low RAM limit: 4096MB) //Note, offset and size may be different
