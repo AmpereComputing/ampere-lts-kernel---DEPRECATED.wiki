@@ -69,7 +69,7 @@ On some platforms, this automatical allocation may fail:
 
 2) If above error, try allocating smaller size in low region:
 E.g: "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M crashkernel=16M,low"
-This size depends on how much memory the crash kernel may use in low region, e.g, for DMA buffer.
+This size depends on how much memory the crash kernel may use in low region, e.g, for 32-bit DMA buffer.
 
 ### Reference:
 
