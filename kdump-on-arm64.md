@@ -1,5 +1,16 @@
 Refer to: https://www.kernel.org/doc/Documentation/admin-guide/kdump/kdump.rst
 
+### Why kdump so error-prone?
+
+* Quote from Bowen's comments, kdump involves a long chain, any node fails, kdump fails. 
+```
+Primary kernel (reserve memory for crashkernel) -> kexec tool (and its config) -> triggers kdump (panic, etc) ->secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
+```
+* arm64 kdump(crashkernel) features are still improving and updating. Try using latest version of user space tools if possible. Reporting issues to us to upstream mailing list.
+* Secondary kernel usually booting in a limited environment (e.g, kernel panic)
+
+### Reserve crashkernel memory for Altra
+
 There are two ways to reserve crashkernel memory:
 
 1. crashkernel=size. The crashkernel region can be automatically placed by the system kernel at run time.
@@ -15,15 +26,6 @@ We backported patches from: "[[PATCH v14 00/11] support reserving crashkernel ab
 
 **Update on 2022/04/28**: Above patchset has been updated to [[PATCH v21 0/5]](https://lkml.org/lkml/2022/2/26/350). We backported it to [5.15 Longterm kernel](https://github.com/AmpereComputing/ampere-lts-kernel/pull/165). This patchset requires user space kexec-tool patch [arm64: support more than one crash kernel regions](https://github.com/horms/kexec-tools/commit/b5a34a20984c4ad27cc5054d9957af8130b42a50). Please update your kexec-tool to latest version (**/sbin/kexec** and **/sbin/vmcore-dmesg**).
 
-Why kdump so error-prone?
-------------------------
-* Quote from Bowen's comments, kdump involves a long chain, any node fails, kdump fails. 
-```
-Primary kernel (reserve memory for crashkernel) -> kexec tool (and its config) -> triggers kdump (panic, etc) ->secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
-```
-* arm64 kdump(crashkernel) features are still improving and updating. Try using latest version of user space tools if possible. Reporting issues to us to upstream mailing list.
-* Secondary kernel usually booting in a limited environment (e.g, kernel panic)
-
 Recommended kernel option:
 ----------------------------------
 "crashkernel=512M-12G:128M,12G-64G:256M,64G-128G:512M,128G-:768M crashkernel=16M,low"
@@ -36,8 +38,11 @@ From dmesg:
 
 Why reserve crashkernel memory in low region
 --------------------------------------------
-The secondary kernel cannot work, if kernel needs device using 32-bit DMA resources and this device is NOT behind IOMMU.
-Otherwise, we don't need reserve in low region, and kdump can work.
+We need to make sure secondary kernel can boot and do kdump without error. Several kernel settings account for memory reservation size in low region:
+* secondary kernel requires 32-bit DMA device and this device is NOT behind IOMMU
+* swiotlb buffer size
+
+If we don't need crashkernel memory in low region, set option as bellow:
 ```
 crashkernel=4G,high crashkernel=0,low
 ```
