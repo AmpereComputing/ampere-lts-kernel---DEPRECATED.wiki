@@ -39,8 +39,8 @@ From dmesg:
 Why reserve crashkernel memory in low region
 --------------------------------------------
 We need to make sure secondary kernel can boot and do kdump without error. Several kernel settings account for memory reservation size in low region:
-* secondary kernel requires 32-bit DMA device and this device is NOT behind IOMMU
-* swiotlb buffer size
+* Does secondary kernel require 32-bit DMA device and this device is NOT behind IOMMU
+* The swiotlb buffer size in secondary kernel
 
 If we don't need crashkernel memory in low region, set option as bellow:
 ```
