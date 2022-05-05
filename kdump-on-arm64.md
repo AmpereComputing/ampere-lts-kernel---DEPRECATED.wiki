@@ -7,7 +7,7 @@ Refer to: https://www.kernel.org/doc/Documentation/admin-guide/kdump/kdump.rst
 Primary kernel (reserve memory for crashkernel) -> kexec tool (and its config) -> triggers kdump (panic, etc) ->secondary kernel (AKA capture kernel) -> kdump initrd image -> makedumpfile tool -> vmcore file -> crash utility
 ```
 * arm64 kdump(crashkernel) features are still improving and updating. Try using latest version of user space tools if possible. Reporting issues to us to upstream mailing list.
-* Secondary kernel usually booting in a limited environment (e.g, kernel panic)
+* Secondary kernel usually boots in a limited environment (e.g, kernel panic)
 
 ### Reserve crashkernel memory for Altra
 
