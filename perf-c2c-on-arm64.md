@@ -4,8 +4,7 @@ perf-c2c (cache-to-cache) is an interesting feature of Perf tool. It can be use 
 * Read first: [C2C - False Sharing Detection in Linux Perf](https://joemario.github.io/blog/2016/09/01/c2c-blog/)
 * Read second: [Integration Arm SPE in Perf for Memory Profiling](https://static.linaro.org/connect/lvc21/presentations/lvc21-302.pdf)
 
-On arm64, perf-c2c takes SPE trace data (https://github.com/AmpereComputing/ampere-lts-kernel/wiki/enable-perf-arm_spe), and synthesizes SPE data into meaningful load store data samples:
-![image](https://user-images.githubusercontent.com/14884975/168003515-5758053a-daac-47ad-a4a7-a2bb55b844f7.png)
+On arm64, perf-c2c takes SPE trace data (https://github.com/AmpereComputing/ampere-lts-kernel/wiki/enable-perf-arm_spe), and synthesizes SPE data into meaningful load store data records.
 
 However, as noted [in the perf-c2c patch](https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/), SPE has bellow limitation:
 
@@ -69,6 +68,79 @@ On 5.18-rc3 kernel, adding two patches:
 * perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/
 
 Run test case to trigger cache false-sharing, test case from: https://github.com/joemario/perf-c2c-usage-files
+The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. 
+```
+# perf c2c record -- numactl -m 0 ./false_sharing.exe 2
+60 mticks, reader_thd (thread 2), on node 0 (cpu 2).
+279 mticks, reader_thd (thread 3), on node 1 (cpu 151).
+359 mticks, lock_th (thread 0), on node 0 (cpu 0).
+377 mticks, lock_th (thread 1), on node 1 (cpu 150).
+[ perf record: Woken up 33 times to write data ]
+[ perf record: Captured and wrote 68.448 MB perf.data ]
+```
+
+```
+# perf c2c report -d peer --coalesce tid,pid,iaddr,dso -N --stdio
+=================================================
+            Trace Event Information
+=================================================
+  Total records                     :    1120507
+  Locked Load/Store Operations      :          0
+  Load Operations                   :     941353
+  Loads - uncacheable               :          0
+  Loads - IO                        :          0
+  Loads - Miss                      :          0
+  Loads - no mapping                :          0
+  Load Fill Buffer Hit              :          0
+  Load L1D hit                      :     923815
+  Load L2D hit                      :        206
+  Load LLC hit                      :         33
+  Load HIT Peer                     :      11403 <-------------------- Hit Peer indicates data comes from cache of other CPU core
+  Load Local HITM                   :          0
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :          0
+  Load Local DRAM                   :        531
+  Load Remote DRAM                  :       5365
+  Load MESI State Exclusive         :       5896
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :       5896
+  Load access blocked by data       :          0
+  Load access blocked by address    :          0
+  LLC Misses to Local DRAM          :        9.0%
+  LLC Misses to Remote DRAM         :       91.0%
+  LLC Misses to Remote cache (HIT)  :        0.0%
+  LLC Misses to Remote cache (HITM) :        0.0%
+  Store Operations                  :     179154
+  Store - uncacheable               :          0
+  Store - no mapping                :          0
+  Store L1D Hit                     :          0
+  Store L1D Miss                    :          0
+  Store Any cache Level             :          0
+  No Page Map Rejects               :       1127
+  Unable to parse data source       :          0
+
+                 c2c details
+=================================================
+  Events                            : arm_spe_0/ts_enable=1,load_filter=1,store_filter=1,min_latency=30/
+                                    : dummy:u
+                                    : memory
+  Cachelines sort on                : Snoop Peers
+  Cacheline data grouping           : offset,tid,pid,iaddr,dso
+
+=================================================
+           Shared Data Cache Line Table
+=================================================
+#
+#        ----------- Cacheline ----------    Snoop  ------- Load Hitm -------    Snoop    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
+# Index             Address  Node  PA cnt     Peer    Total  LclHitm  RmtHitm     Peer  records    Loads   Stores    L1Hit   L1Miss   Anylvl       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
+#
+      0            0x420180   N/A       0   97.06%        0        0        0    11068   194163   194163    28858        0        0        0        0   178618        0         3        0         0        0       522      3952
+      1            0x420100   N/A       0    2.57%        0        0        0      293     9759     9759    77438        0        0        0        0     8100        0         0        0         0        0         0      1366
+
+```
+
+In another test, only start one reader and one write thread. The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. To maintain cache-coherence, cacheline transfer between node0 and node1 frequently.
 ```
 # perf c2c record -- numactl -m 0 ./false_sharing.exe 1
 130 mticks, reader_thd (thread 1), on node 1 (cpu 150).
@@ -76,8 +148,6 @@ Run test case to trigger cache false-sharing, test case from: https://github.com
 [ perf record: Woken up 17 times to write data ]
 [ perf record: Captured and wrote 35.357 MB perf.data ]
 ```
-
-The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. To maintain cache-coherence, cacheline transfer between node0 and node1 frequently.
 
 ```
 # perf c2c report -d peer --coalesce tid,pid,iaddr,dso -N --stdio
@@ -101,7 +171,7 @@ The reader thread (reader_thd) and writer thread (lock_th) access the same cache
   Load Remote HITM                  :          0
   Load Remote HIT                   :          0
   Load Local DRAM                   :          8
-  Load Remote DRAM                  :       3127
+  Load Remote DRAM                  :       3127 <--------------- Data-SOURCE is remote, this should be HITM.
   Load MESI State Exclusive         :       3135
   Load MESI State Shared            :          0
   Load LLC Misses                   :       3135
