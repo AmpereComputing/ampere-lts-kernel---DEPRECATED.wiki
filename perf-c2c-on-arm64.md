@@ -1,4 +1,5 @@
 perf-c2c (cache-to-cache) is an interesting feature of Perf tool. It can be use to detect cache False Sharing.
+On arm64, due to lack of hardware HITM (hit-modified) snoop flag, cache line false sharing detection has to based on limit information from SPE.
 
 ###  Background
 * Read first: [C2C - False Sharing Detection in Linux Perf](https://joemario.github.io/blog/2016/09/01/c2c-blog/)
@@ -22,7 +23,7 @@ Another difference is Arm SPE trace data cannot provide 'HITM' liked
 snooping flag.
 ```
 
-However, perf-c2c tool relies heavily on x86 HITM (Hit-modified) information, [perf-c2c manual](https://man7.org/linux/man-pages/man1/perf-c2c.1.html) says:
+Current perf-c2c tool relies heavily on x86 HITM (Hit-modified) information, [perf-c2c manual](https://man7.org/linux/man-pages/man1/perf-c2c.1.html) says:
 
 ```
        The c2c tool provide means to record this data and report back
@@ -48,7 +49,10 @@ SPE raw sample, note the DATA-SOURCE is 12, which means data comes from 'Peer cl
 .  00000149:  00 00 00 00 00 00 00 00 00 00                   PAD
 ```
 
-At the time of this writing (2022-05-12), the [perf-c2c SPE data source patches](https://patchwork.kernel.org/project/linux-arm-kernel/patch/20220504184850.24986-6-alisaidi@amazon.com/) are still under review:
+At the time of this writing (2022-05-12), the [perf-c2c SPE data source patches](https://patchwork.kernel.org/project/linux-arm-kernel/patch/20220504184850.24986-6-alisaidi@amazon.com/) are still under review.
+
+This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate the severity of cache false-sharing. 'SNOOPX_PEER' counts the SPE data from peer cluster and local cluster. Of course it is not the same as 'HITM'. And 'SNOOPX_PEER' cannot count cache-line from remote node.
+
 ```
 +	/*
 +	 * We don't know if this is L1, L2 but we do know it was a cache-2-cache
