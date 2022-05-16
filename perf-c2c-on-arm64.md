@@ -67,6 +67,8 @@ This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate 
 ```
 
 ###  Have a test
+Bellow test shows, using current patches, perf-c2c cannot detect cache false-sharing on remote node. It can detect cache false-sharing on local node.
+
 On 5.18-rc3 kernel, adding two patches: 
 * perf: arm-spe: Decode SPE source and use for perf c2c https://lore.kernel.org/lkml/20220426135937.18497-1-alisaidi@amazon.com/
 * perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/
