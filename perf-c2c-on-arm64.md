@@ -74,7 +74,9 @@ On 5.18-rc3 kernel, adding two patches:
 * perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/
 
 Run test case to trigger cache false-sharing, test case from: https://github.com/joemario/perf-c2c-usage-files
-The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. 
+
+#### Test case 1: false sharing happens on both local and remote nodes
+The 2 reader threads (reader_thd) and 2 writer threads (lock_th) access the same cacheline. 
 ```
 # perf c2c record -- numactl -m 0 ./false_sharing.exe 2
 60 mticks, reader_thd (thread 2), on node 0 (cpu 2).
@@ -101,7 +103,7 @@ The reader thread (reader_thd) and writer thread (lock_th) access the same cache
   Load L1D hit                      :     923815
   Load L2D hit                      :        206
   Load LLC hit                      :         33
-  Load HIT Peer                     :      11403 <-------------------- Hit Peer indicates data comes from cache of other CPU core
+  Load HIT Peer                     :      11403 <---- Hit Peer indicates data comes from cache of other CPU core on within local node
   Load Local HITM                   :          0
   Load Remote HITM                  :          0
   Load Remote HIT                   :          0
@@ -146,6 +148,7 @@ The reader thread (reader_thd) and writer thread (lock_th) access the same cache
 
 ```
 
+#### Test case 2: false sharing happens between remote nodes
 In another test, only start one reader and one write thread. The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. To maintain cache-coherence, cacheline transfer between node0 and node1 frequently.
 ```
 # perf c2c record -- numactl -m 0 ./false_sharing.exe 1
@@ -172,12 +175,12 @@ In another test, only start one reader and one write thread. The reader thread (
   Load L1D hit                      :     502638
   Load L2D hit                      :        121
   Load LLC hit                      :         14
-  Load HIT Peer                     :          6
+  Load HIT Peer                     :          6 <---- Only 6 Hit Peer records. It cannot indicate cache false-sharing severity.
   Load Local HITM                   :          0
   Load Remote HITM                  :          0
   Load Remote HIT                   :          0
   Load Local DRAM                   :          8
-  Load Remote DRAM                  :       3127 <--------------- Data-SOURCE is remote, this should be HITM.
+  Load Remote DRAM                  :       3127 <---- Data-SOURCE is remote, this should be HITM in this test case.
   Load MESI State Exclusive         :       3135
   Load MESI State Shared            :          0
   Load LLC Misses                   :       3135
