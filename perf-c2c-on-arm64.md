@@ -1,5 +1,5 @@
 perf-c2c (cache-to-cache) is an interesting feature of Perf tool. It can be use to detect cache False Sharing.
-On arm64, due to lack of hardware HITM (hit-modified) snoop flag, cache line false sharing detection has to based on limit information from SPE.
+On arm64, due to lack of hardware HITM (hit-modified) snoop flag, cache line false sharing detection has to be inferred from limit information from SPE.
 
 ###  Background
 * Read first: [C2C - False Sharing Detection in Linux Perf](https://joemario.github.io/blog/2016/09/01/c2c-blog/)
