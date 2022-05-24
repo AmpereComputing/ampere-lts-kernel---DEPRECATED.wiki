@@ -5,7 +5,7 @@ On arm64, due to lack of hardware HITM (hit-modified) snoop flag, cache line fal
 * Read first: [C2C - False Sharing Detection in Linux Perf](https://joemario.github.io/blog/2016/09/01/c2c-blog/)
 * Read second: [Integration Arm SPE in Perf for Memory Profiling](https://static.linaro.org/connect/lvc21/presentations/lvc21-302.pdf)
 
-On arm64, perf-c2c takes SPE trace data (https://github.com/AmpereComputing/ampere-lts-kernel/wiki/enable-perf-arm_spe), and synthesizes SPE data into meaningful load store data records.
+On arm64, perf-c2c takes SPE trace data (https://github.com/AmpereComputing/ampere-lts-kernel/wiki/enable-perf-arm_spe), and synthesizes SPE data(ld/st address, data source) into meaningful load store data records.
 
 However, as noted [in the perf-c2c patch](https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/), SPE has bellow limitation:
 
@@ -42,16 +42,16 @@ SPE raw sample, note the DATA-SOURCE is 12, which means data comes from 'Peer cl
 .  0000011e:  b2 50 9e d7 f1 3e 40 ff 00                      VA 0xff403ef1d79e50
 .  00000127:  9a 01 00                                        LAT 1 XLAT
 .  0000012a:  b3 50 9e d7 71 3f 40 00 80                      PA 0x403f71d79e50 ns=1
-.  00000133:  43 0c                                           DATA-SOURCE 12
+.  00000133:  43 0c                                           DATA-SOURCE 12  <---- data source field
 .  00000135:  00 00                                           PAD
 .  00000137:  71 b3 9a e9 bd 3e 07 00 00                      TS 7966055570099
 .  00000140:  b0 88 b6 cb 8f 22 d4 ff c0                      PC 0xffd4228fcbb688 el2 ns=1
 .  00000149:  00 00 00 00 00 00 00 00 00 00                   PAD
 ```
 
-At the time of this writing (2022-05-12), the [perf-c2c SPE data source patches](https://patchwork.kernel.org/project/linux-arm-kernel/patch/20220504184850.24986-6-alisaidi@amazon.com/) are still under review.
+At the time of this writing (2022-05-24), the perf-c2c SPE data source patches:[perf-c2c patch v3](https://lore.kernel.org/lkml/20220518055729.1869566-1-leo.yan@linaro.org/) and [perf-spe patch v9](https://lore.kernel.org/lkml/20220517020326.18580-1-alisaidi@amazon.com/) are still under review. But basically it can work on Altra.
 
-This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate the severity of cache false-sharing. 'SNOOPX_PEER' counts the SPE data from peer cluster and local cluster. Of course it is not the same as 'HITM'. And 'SNOOPX_PEER' cannot count cache-line from remote node.
+This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate the severity of cache false-sharing. 'SNOOPX_PEER' counts the SPE load records from peer cluster, local cluster and remote node. Of course it is not the same as x86 'HITM'
 
 ```
 +	/*
@@ -64,69 +64,95 @@ This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate 
 +		data_src->mem_lvl_num = PERF_MEM_LVLNUM_L3;
 +		data_src->mem_snoopx = PERF_MEM_SNOOPX_PEER;
 +		break;
++	/*
++	 * We don't know what level it hit in, except it came from the other
++	 * socket
++	 */
++	case ARM_SPE_NV_REMOTE:
++		data_src->mem_lvl = PERF_MEM_LVL_REM_CCE1;
++		data_src->mem_lvl_num = PERF_MEM_LVLNUM_ANY_CACHE;
++		data_src->mem_remote = PERF_MEM_REMOTE_REMOTE;
++		data_src->mem_snoopx = PERF_MEM_SNOOPX_PEER;
++		break;
 ```
 
 ###  Have a test
 Bellow test shows, using current patches, perf-c2c cannot detect cache false-sharing on remote node. It can detect cache false-sharing on local node.
 
 On 5.18-rc3 kernel, adding two patches: 
-* perf: arm-spe: Decode SPE source and use for perf c2c https://lore.kernel.org/lkml/20220426135937.18497-1-alisaidi@amazon.com/
-* perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220427155013.1833222-1-leo.yan@linaro.org/
+* perf: arm-spe: Decode SPE source and use for perf c2c https://lore.kernel.org/lkml/20220517020326.18580-1-alisaidi@amazon.com/
+* perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220518055729.1869566-1-leo.yan@linaro.org/
 
 Run test case to trigger cache false-sharing, test case from: https://github.com/joemario/perf-c2c-usage-files
 
 #### Test case 1: false sharing happens on both local and remote nodes
 The 2 reader threads (reader_thd) and 2 writer threads (lock_th) access the same cacheline. 
 ```
-# perf c2c record -- numactl -m 0 ./false_sharing.exe 2
-60 mticks, reader_thd (thread 2), on node 0 (cpu 2).
-279 mticks, reader_thd (thread 3), on node 1 (cpu 151).
-359 mticks, lock_th (thread 0), on node 0 (cpu 0).
-377 mticks, lock_th (thread 1), on node 1 (cpu 150).
-[ perf record: Woken up 33 times to write data ]
-[ perf record: Captured and wrote 68.448 MB perf.data ]
-```
+"Snoop Peer" can better indicate cache false-sharing.
 
-```
+# perf c2c record -- numactl -m 0 ./false_sharing.exe 2
+183 mticks, reader_thd (thread 2), on node 0 (cpu 78).
+195 mticks, reader_thd (thread 3), on node 1 (cpu 124).
+546 mticks, lock_th (thread 0), on node 0 (cpu 0).
+562 mticks, lock_th (thread 1), on node 1 (cpu 123).
+[ perf record: Woken up 36 times to write data ]
+[ perf record: Captured and wrote 72.440 MB perf.data ]
+
 # perf c2c report -d peer --coalesce tid,pid,iaddr,dso -N --stdio
 =================================================
-            Trace Event Information
-=================================================
-  Total records                     :    1120507
+  Total records                     :    1198728
   Locked Load/Store Operations      :          0
-  Load Operations                   :     941353
+  Load Operations                   :    1031196
   Loads - uncacheable               :          0
   Loads - IO                        :          0
   Loads - Miss                      :          0
   Loads - no mapping                :          0
   Load Fill Buffer Hit              :          0
-  Load L1D hit                      :     923815
-  Load L2D hit                      :        206
-  Load LLC hit                      :         33
-  Load HIT Peer                     :      11403 <---- Hit Peer indicates data comes from cache of other CPU core on within local node
+  Load L1D hit                      :     970636
+  Load L2D hit                      :        292
+  Load LLC hit                      :       2477
   Load Local HITM                   :          0
   Load Remote HITM                  :          0
-  Load Remote HIT                   :          0
-  Load Local DRAM                   :        531
-  Load Remote DRAM                  :       5365
-  Load MESI State Exclusive         :       5896
+  Load Remote HIT                   :      56459
+  Load Local DRAM                   :       1332
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :       1332
   Load MESI State Shared            :          0
-  Load LLC Misses                   :       5896
+  Load LLC Misses                   :      57791
   Load access blocked by data       :          0
   Load access blocked by address    :          0
-  LLC Misses to Local DRAM          :        9.0%
-  LLC Misses to Remote DRAM         :       91.0%
-  LLC Misses to Remote cache (HIT)  :        0.0%
+  Load HIT Peer                     :      58814
+  LLC Misses to Local DRAM          :        2.3%
+  LLC Misses to Remote DRAM         :        0.0%
+  LLC Misses to Remote cache (HIT)  :       97.7%
   LLC Misses to Remote cache (HITM) :        0.0%
-  Store Operations                  :     179154
+  Store Operations                  :     167532
   Store - uncacheable               :          0
   Store - no mapping                :          0
   Store L1D Hit                     :          0
   Store L1D Miss                    :          0
-  Store Any cache Level             :          0
-  No Page Map Rejects               :       1127
+  Store No available memory level   :     167532
+  No Page Map Rejects               :       1234
   Unable to parse data source       :          0
 
+=================================================
+    Global Shared Cache Line Event Information
+=================================================
+  Total Shared Cache Lines          :         45
+  Load HITs on shared lines         :     226254
+  Fill Buffer Hits on shared lines  :          0
+  L1D hits on shared lines          :     166010
+  L2D hits on shared lines          :          4
+  Load HITs on peer cache lines     :      58814  <------ Indication of cache line false-sharing
+  LLC hits on shared lines          :       2455
+  Locked Access on shared lines     :          0
+  Blocked Access on shared lines    :          0
+  Store HITs on shared lines        :      96403
+  Store L1D hits on shared lines    :          0
+  Store No available memory level   :      96403
+  Total Merged records              :      96403
+
+=================================================
                  c2c details
 =================================================
   Events                            : arm_spe_0/ts_enable=1,load_filter=1,store_filter=1,min_latency=30/
@@ -140,11 +166,41 @@ The 2 reader threads (reader_thd) and 2 writer threads (lock_th) access the same
 =================================================
 #
 #        ----------- Cacheline ----------    Snoop  ------- Load Hitm -------    Snoop    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
-# Index             Address  Node  PA cnt     Peer    Total  LclHitm  RmtHitm     Peer  records    Loads   Stores    L1Hit   L1Miss   Anylvl       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# Index             Address  Node  PA cnt     Peer    Total  LclHitm  RmtHitm     Peer  records    Loads   Stores    L1Hit   L1Miss      N/A       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
 # .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
 #
-      0            0x420180   N/A       0   97.06%        0        0        0    11068   194163   194163    28858        0        0        0        0   178618        0         3        0         0        0       522      3952
-      1            0x420100   N/A       0    2.57%        0        0        0      293     9759     9759    77438        0        0        0        0     8100        0         0        0         0        0         0      1366
+      0            0x420180   N/A       0   95.53%        0        0        0    56183   246056   219522    26534        0        0    26534        0   161914        0       106        0     56176        0      1326         0
+      1            0x420100   N/A       0    4.37%        0        0        0     2571    76437     6576    69861        0        0    69861        0     4005        0      2335        0       236        0         0         0
+
+=================================================
+      Shared Cache Line Distribution Pareto
+=================================================
+#
+#        ----- HITM -----    Snoop  ------- Store Refs ------  --------- Data address ---------                                                        --------------- cycles ---------------    Total       cpu                                  Shared
+#   Num  RmtHitm  LclHitm     Peer   L1 Hit  L1 Miss      N/A              Offset  Node  PA cnt      Pid                      Tid        Code address  rmt hitm  lcl hitm      load      peer  records       cnt               Symbol             Object                  Source:Line  Node{cpus %peers %stores}
+# .....  .......  .......  .......  .......  .......  .......  ..................  ....  ......  .......  .......................  ..................  ........  ........  ........  ........  .......  ........  ...................  .................  ...........................  ....
+#
+  -------------------------------------------------------------------------------
+      0        0        0    56183        0        0    26534            0x420180
+  -------------------------------------------------------------------------------
+           0.00%    0.00%   87.29%    0.00%    0.00%    0.00%                 0x0   N/A       0   387122   387134:lock_th                    0x400bd0         0         0      1304      4026   152417         2  [.] read_write_func  false_sharing.exe  false_sharing_example.c:164   0{ 1 100.0%    n/a}  1{ 1   0.0%    n/a}
+           0.00%    0.00%    0.00%    0.00%    0.00%    0.09%                 0x0   N/A       0   387122   387134:lock_th                    0x400bd4         0         0         0         0       24         2  [.] read_write_func  false_sharing.exe  false_sharing_example.c:164   0{ 1    n/a  95.8%}  1{ 1    n/a   4.2%}
+           0.00%    0.00%    0.00%    0.00%    0.00%   31.94%                 0x0   N/A       0   387122   387134:lock_th                    0x400bf8         0         0         0         0     8476         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:165   0{ 1    n/a 100.0%}
+           0.00%    0.00%   12.56%    0.00%    0.00%    0.00%                 0x0   N/A       0   387122   387135:lock_th                    0x400bd0         0         0      2574      4095    36128         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:164                        1{ 1 100.0%    n/a}
+           0.00%    0.00%    0.00%    0.00%    0.00%   54.47%                 0x0   N/A       0   387122   387135:lock_th                    0x400bd4         0         0         0         0    14452         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:164                        1{ 1    n/a 100.0%}
+           0.00%    0.00%    0.00%    0.00%    0.00%   13.50%                 0x0   N/A       0   387122   387135:lock_th                    0x400bf8         0         0         0         0     3582         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:165                        1{ 1    n/a 100.0%}
+           0.00%    0.00%    0.01%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387122:false_sharing.e            0x400c64         0         0      2654      2054     1387         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:174   0{ 1 100.0%    n/a}
+           0.00%    0.00%    0.01%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387136:reader_thd                 0x400c64         0         0      2083      2840     1997         2  [.] read_write_func  false_sharing.exe  false_sharing_example.c:174   0{ 1  50.0%    n/a}  1{ 1  50.0%    n/a}
+           0.00%    0.00%    0.13%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387137:reader_thd                 0x400c64         0         0      2818      2474     1451         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:174                        1{ 1 100.0%    n/a}
+
+  -------------------------------------------------------------------------------
+      1        0        0     2571        0        0    69861            0x420100
+  -------------------------------------------------------------------------------
+           0.00%    0.00%    0.00%    0.00%    0.00%   62.14%                 0x8   N/A       0   387122   387134:lock_th                    0x400c08         0         0         0         0    43410         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:166   0{ 1    n/a 100.0%}
+           0.00%    0.00%    0.00%    0.00%    0.00%   37.86%                 0x8   N/A       0   387122   387135:lock_th                    0x400c08         0         0         0         0    26451         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:166                        1{ 1    n/a 100.0%}
+           0.00%    0.00%   32.13%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387122:false_sharing.e            0x400c74         0         0       607      1127     1669         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:175   0{ 1 100.0%    n/a}
+           0.00%    0.00%   61.45%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387136:reader_thd                 0x400c74         0         0       746       333     3618         2  [.] read_write_func  false_sharing.exe  false_sharing_example.c:175   0{ 1  99.3%    n/a}  1{ 1   0.7%    n/a}
+           0.00%    0.00%    6.42%    0.00%    0.00%    0.00%                0x20   N/A       0   387122   387137:reader_thd                 0x400c74         0         0      1164      1161     1289         1  [.] read_write_func  false_sharing.exe  false_sharing_example.c:175                        1{ 1 100.0%    n/a}   0         0        0         0      1366
 
 ```
 
@@ -156,49 +212,6 @@ In another test, only start one reader and one write thread. The reader thread (
 145 mticks, lock_th (thread 0), on node 0 (cpu 0).
 [ perf record: Woken up 17 times to write data ]
 [ perf record: Captured and wrote 35.357 MB perf.data ]
-```
-
-```
-# perf c2c report -d peer --coalesce tid,pid,iaddr,dso -N --stdio
-
-=================================================
-            Trace Event Information
-=================================================
-  Total records                     :     578589
-  Locked Load/Store Operations      :          0
-  Load Operations                   :     505914
-  Loads - uncacheable               :          0
-  Loads - IO                        :          0
-  Loads - Miss                      :          0
-  Loads - no mapping                :          0
-  Load Fill Buffer Hit              :          0
-  Load L1D hit                      :     502638
-  Load L2D hit                      :        121
-  Load LLC hit                      :         14
-  Load HIT Peer                     :          6 <---- Only 6 Hit Peer records. It cannot indicate cache false-sharing severity.
-  Load Local HITM                   :          0
-  Load Remote HITM                  :          0
-  Load Remote HIT                   :          0
-  Load Local DRAM                   :          8
-  Load Remote DRAM                  :       3127 <---- Data-SOURCE is remote, this should be HITM in this test case.
-  Load MESI State Exclusive         :       3135
-  Load MESI State Shared            :          0
-  Load LLC Misses                   :       3135
-  Load access blocked by data       :          0
-  Load access blocked by address    :          0
-  LLC Misses to Local DRAM          :        0.3%
-  LLC Misses to Remote DRAM         :       99.7%
-  LLC Misses to Remote cache (HIT)  :        0.0%
-  LLC Misses to Remote cache (HITM) :        0.0%
-  Store Operations                  :      72675
-  Store - uncacheable               :          0
-  Store - no mapping                :          0
-  Store L1D Hit                     :          0
-  Store L1D Miss                    :          0
-  Store Any cache Level             :          0
-  No Page Map Rejects               :        572
-  Unable to parse data source       :          0
-
 ```
 
 
