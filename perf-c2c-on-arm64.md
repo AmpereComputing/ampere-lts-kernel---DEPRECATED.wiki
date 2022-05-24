@@ -253,7 +253,7 @@ In another test, only start one reader and one write thread. The reader thread (
   Load LLC hit                      :         20
   Load Local HITM                   :          0
   Load Remote HITM                  :          0
-  Load Remote HIT                   :       2897
+  Load Remote HIT                   :       2897 <--- Data Source is from Remote Node
   Load Local DRAM                   :          1
   Load Remote DRAM                  :          0
   Load MESI State Exclusive         :          1
@@ -283,7 +283,7 @@ In another test, only start one reader and one write thread. The reader thread (
   Fill Buffer Hits on shared lines  :          0
   L1D hits on shared lines          :      29288
   L2D hits on shared lines          :          5
-  Load HITs on peer cache lines     :       2905
+  Load HITs on peer cache lines     :       2905 <--- local_cluster + peer_cluster + remote
   LLC hits on shared lines          :          3
   Locked Access on shared lines     :          0
   Blocked Access on shared lines    :          0
