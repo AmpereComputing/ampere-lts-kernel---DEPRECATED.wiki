@@ -77,11 +77,34 @@ This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate 
 ```
 
 ###  Have a test
-Bellow test shows, using current patches, perf-c2c cannot detect cache false-sharing on remote node. It can detect cache false-sharing on local node.
-
 On 5.18-rc3 kernel, adding two patches: 
 * perf: arm-spe: Decode SPE source and use for perf c2c https://lore.kernel.org/lkml/20220517020326.18580-1-alisaidi@amazon.com/
 * perf c2c: Support display for Arm64 https://lore.kernel.org/lkml/20220518055729.1869566-1-leo.yan@linaro.org/
+
+Please note, these two patches changes perf-tool only: linux/tools/perf. It is safe to run patched perf on older kernel (e.g v5.4), as long as the kernel has ARM-SPE driver (CONFIG_ARM_SPE_PMU).
+
+The perf-c2c-arm64 author also has an all-in-one kernel branch to do quick test:
+```
+$ git clone -b perf_c2c_arm_spe_peer_v3 https://git.linaro.org/people/leo.yan/linux-spe.git/
+ 
+$ cd linux-spe
+ 
+# Build kernel
+$ make defconfig
+$ ./scripts/config -e CONFIG_PID_IN_CONTEXTIDR
+$ ./scripts/config -e CONFIG_ARM_SPE_PMU
+$ make Image
+ 
+# Build perf
+$ cd tools/perf
+$ make VF=1 DEBUG=1
+
+When boot the kernel, please add option "kpti=off" in kernel command
+# ./perf --version
+perf version 5.18.rc7.gec928f26ac19
+# ./perf list | grep -i arm_spe
+  arm_spe_0//                                        [Kernel PMU event]
+```
 
 Run test case to trigger cache false-sharing, test case from: https://github.com/joemario/perf-c2c-usage-files
 
@@ -208,10 +231,86 @@ The 2 reader threads (reader_thd) and 2 writer threads (lock_th) access the same
 In another test, only start one reader and one write thread. The reader thread (reader_thd) and writer thread (lock_th) access the same cacheline. To maintain cache-coherence, cacheline transfer between node0 and node1 frequently.
 ```
 # perf c2c record -- numactl -m 0 ./false_sharing.exe 1
-130 mticks, reader_thd (thread 1), on node 1 (cpu 150).
-145 mticks, lock_th (thread 0), on node 0 (cpu 0).
-[ perf record: Woken up 17 times to write data ]
-[ perf record: Captured and wrote 35.357 MB perf.data ]
+135 mticks, reader_thd (thread 1), on node 1 (cpu 80).
+148 mticks, lock_th (thread 0), on node 0 (cpu 55).
+[ perf record: Woken up 4 times to write data ]
+[ perf record: Captured and wrote 9.398 MB perf.data ]
+
+# perf c2c report -d peer --coalesce tid,pid,iaddr,dso -N --stdio
+=================================================
+            Trace Event Information
+=================================================
+  Total records                     :     151391
+  Locked Load/Store Operations      :          0
+  Load Operations                   :     133245
+  Loads - uncacheable               :          0
+  Loads - IO                        :          0
+  Loads - Miss                      :          0
+  Loads - no mapping                :          0
+  Load Fill Buffer Hit              :          0
+  Load L1D hit                      :     130218
+  Load L2D hit                      :        109
+  Load LLC hit                      :         20
+  Load Local HITM                   :          0
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :       2897
+  Load Local DRAM                   :          1
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :          1
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :       2898
+  Load access blocked by data       :          0
+  Load access blocked by address    :          0
+  Load HIT Peer                     :       2905
+  LLC Misses to Local DRAM          :        0.0%
+  LLC Misses to Remote DRAM         :        0.0%
+  LLC Misses to Remote cache (HIT)  :      100.0%
+  LLC Misses to Remote cache (HITM) :        0.0%
+  Store Operations                  :      18146
+  Store - uncacheable               :          0
+  Store - no mapping                :          0
+  Store L1D Hit                     :          0
+  Store L1D Miss                    :          0
+  Store No available memory level   :      18146
+  No Page Map Rejects               :        481
+  Unable to parse data source       :          0
+
+=================================================
+    Global Shared Cache Line Event Information
+=================================================
+  Total Shared Cache Lines          :         28
+  Load HITs on shared lines         :      32193
+  Fill Buffer Hits on shared lines  :          0
+  L1D hits on shared lines          :      29288
+  L2D hits on shared lines          :          5
+  Load HITs on peer cache lines     :       2905
+  LLC hits on shared lines          :          3
+  Locked Access on shared lines     :          0
+  Blocked Access on shared lines    :          0
+  Store HITs on shared lines        :      11673
+  Store L1D hits on shared lines    :          0
+  Store No available memory level   :      11673
+  Total Merged records              :      11673
+
+=================================================
+                 c2c details
+=================================================
+  Events                            : arm_spe_0/ts_enable=1,load_filter=1,store_filter=1,min_latency=30/
+                                    : dummy:u
+                                    : memory
+  Cachelines sort on                : Snoop Peers
+  Cacheline data grouping           : offset,tid,pid,iaddr,dso
+
+=================================================
+           Shared Data Cache Line Table
+=================================================
+#
+#        ----------- Cacheline ----------    Snoop  ------- Load Hitm -------    Snoop    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
+# Index             Address  Node  PA cnt     Peer    Total  LclHitm  RmtHitm     Peer  records    Loads   Stores    L1Hit   L1Miss      N/A       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
+#
+      0            0x420100   N/A       0   73.67%        0        0        0     2140    18573    11607     6966        0        0     6966        0     9467        0         0        0      2140        0         0         0
+      1            0x420180   N/A       0   25.44%        0        0        0      739    25267    20560     4707        0        0     4707        0    19821        0         0        0       739        0         0         0
 ```
 
 
