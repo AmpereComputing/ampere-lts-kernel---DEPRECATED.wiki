@@ -51,9 +51,14 @@ SPE raw sample, note the DATA-SOURCE is 12, which means data comes from 'Peer cl
 
 At the time of this writing (2022-05-24), the perf-c2c SPE data source patches:[perf-c2c patch v3](https://lore.kernel.org/lkml/20220518055729.1869566-1-leo.yan@linaro.org/) and [perf-spe patch v9](https://lore.kernel.org/lkml/20220517020326.18580-1-alisaidi@amazon.com/) are still under review. But basically it can work on Altra.
 
-This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate the severity of cache false-sharing. 'SNOOPX_PEER' counts the SPE load records from peer cluster, local cluster and remote node. Of course it is not the same as x86 'HITM'
+This patch introduce a tag 'SNOOPX_PEER', which is used by perf-c2c to indicate the severity of cache false-sharing. 'SNOOPX_PEER' counts the SPE load records from peer core, peer cluster, local cluster and remote node. Of course it is not the same as x86 'HITM'
 
 ```
++	case ARM_SPE_NV_PEER_CORE:
++		data_src->mem_lvl = PERF_MEM_LVL_L2 | PERF_MEM_LVL_HIT;
++		data_src->mem_lvl_num = PERF_MEM_LVLNUM_L2;
++		data_src->mem_snoopx = PERF_MEM_SNOOPX_PEER;
++		break;
 +	/*
 +	 * We don't know if this is L1, L2 but we do know it was a cache-2-cache
 +	 * transfer, so set SNOOPX_PEER
@@ -283,7 +288,7 @@ In another test, only start one reader and one write thread. The reader thread (
   Fill Buffer Hits on shared lines  :          0
   L1D hits on shared lines          :      29288
   L2D hits on shared lines          :          5
-  Load HITs on peer cache lines     :       2905 <--- local_cluster + peer_cluster + remote
+  Load HITs on peer cache lines     :       2905 <--- peer core + local_cluster + peer_cluster + remote
   LLC hits on shared lines          :          3
   Locked Access on shared lines     :          0
   Blocked Access on shared lines    :          0
