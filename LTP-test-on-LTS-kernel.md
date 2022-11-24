@@ -43,6 +43,9 @@ These test cases are counted in the LTP test result as **Skipped**, e.g: "Total 
 
 The cause for the failure is listed in: https://docs.google.com/spreadsheets/d/1kNXjuFW_OxsNXR1kxfbeIOhodwRRf8S8xdy0YSKD2l8/edit#gid=2004818483
 
+[Ampere-lts ltp testcase revise (4).xlsx](https://github.com/AmpereComputing/ampere-lts-kernel/files/10081848/Ampere-lts.ltp.testcase.revise.4.xlsx)
+
+
 # To run the test
 
 ```
