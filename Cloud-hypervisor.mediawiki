@@ -79,13 +79,14 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
 
 成功了几个测试,但还是失败了
  Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                                     
-Test 'boot_time_ms' .. ok: mean = 413.76223999999996, std_dev = 28.015316271611148                                                                                                                                 
-Test 'boot_time_pmem_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                                
-Test 'boot_time_pmem_ms' .. ok: mean = 18.412709999999997, std_dev = 0.21074413135364106                                                                                                                           
-Test 'boot_time_16_vcpus_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                            
-Test 'boot_time_16_vcpus_ms' .. ok: mean = 749.25443, std_dev = 144.4245624768658                        
-Test 'boot_time_16_vcpus_pmem_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
-thread '<unnamed>' panicked at 'assertion failed: `(left == right)`                                                                                                                                                
-  left: `1`,                                                                                                                                                                                                        right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9
-stack backtrace:                                                                                         
-note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+ Test 'boot_time_ms' .. ok: mean = 413.76223999999996, std_dev = 28.015316271611148                                                                                                                                 
+ Test 'boot_time_pmem_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                                
+ Test 'boot_time_pmem_ms' .. ok: mean = 18.412709999999997, std_dev = 0.21074413135364106                                                                                                                           
+ Test 'boot_time_16_vcpus_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                            
+ Test 'boot_time_16_vcpus_ms' .. ok: mean = 749.25443, std_dev = 144.4245624768658                        
+ Test 'boot_time_16_vcpus_pmem_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
+ thread '<unnamed>' panicked at 'assertion failed: `(left == right)`                                                                                                                                                
+   left: `1`,                                                                                                                                                                                                        
+ right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9
+ stack backtrace:                                                                                         
+ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
