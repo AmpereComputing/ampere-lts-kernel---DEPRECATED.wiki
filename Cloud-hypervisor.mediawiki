@@ -1,4 +1,4 @@
-# 编译cloud-hypervisor:
+编译cloud-hypervisor:
 在arm64服务器上,不需要指定--target=aarch64-unknown-linux-musl
 使用cargo build --release 就可以了.
 编译完成后:
