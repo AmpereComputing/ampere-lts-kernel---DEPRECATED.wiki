@@ -36,7 +36,8 @@ Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, messag
 
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(ConfigureTap(Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" }))))))
 
-  [7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
+[7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
+
 config.json 配置代理要用host的IP,而不是127.0.0.1
 /root/.docker/config.json
 
