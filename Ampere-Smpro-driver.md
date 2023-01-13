@@ -1,6 +1,6 @@
-The Altra Smpro drivers are for BMC OS (e.g, OpenBMC):
+The Altra Smpro drivers are for BMC OS (e.g, OpenBMC).
 
-Altra Smpro driver: [[PATCH v9 3/9] misc: smpro-errmon: Add Ampere's SMpro error monitor driver - Quan Nguyen](https://lore.kernel.org/all/20220929094321.770125-4-quan@os.amperecomputing.com/) . 
+Altra Smpro driver: [[PATCH v9 3/9] misc: smpro-errmon: Add Ampere's SMpro error monitor driver - Quan Nguyen](https://lore.kernel.org/all/20220929094321.770125-4-quan@os.amperecomputing.com/) , has been merged to upstream since v6.2.
 
 It includes three drivers:
 
