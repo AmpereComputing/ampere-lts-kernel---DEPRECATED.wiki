@@ -13,7 +13,7 @@ target/release/cloud-hypervisor: ELF 64-bit LSB pie executable, ARM aarch64, ver
 
 cloud-hypervisor运行命令:
 
-./target/release/cloud-hypervisor \
+  ./target/release/cloud-hypervisor \
           --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
           --disk path=$ROOTFS path=/tmp/ubuntu-cloudinit.img  \
           --cmdline "console=hvc0 root=/dev/vda1 rw" \
