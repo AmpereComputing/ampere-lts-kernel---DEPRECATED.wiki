@@ -1,3 +1,20 @@
+编译命令:
+在arm64服务器上,不需要指定--target=aarch64-unknown-linux-musl
+使用cargo build --release 就可以了.
+编译完成后:
+file target/release/cloud-hypervisor
+target/release/cloud-hypervisor: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=6188673dff9f9a438cc8bbef34eb769fb3d74575, for GNU/Linux 3.7.0, stripped
+
+
+cloud-hypervisor运行命令:
+./target/release/cloud-hypervisor \
+          --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
+          --disk path=$ROOTFS path=/tmp/ubuntu-cloudinit.img  \
+          --cmdline "console=hvc0 root=/dev/vda1 rw" \
+          --cpus boot=4   \
+          --memory size=0,shared=on  \
+          --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
+          --net "tap=,mac=,ip=,mask="
 
 
 
