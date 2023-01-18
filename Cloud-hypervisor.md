@@ -35,6 +35,17 @@ $ file target/aarch64-unknown-linux-musl/release/cloud-hypervisor
 target/aarch64-unknown-linux-musl/release/cloud-hypervisor: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, BuildID[sha1]=36e2a5f9869eb13fe004323c26794f1cbe2f6842, stripped
 ```
 
+It is also possible to use docker build cloud hypervisor, e.g:
+
+```
+$ ./scripts/dev_cli.sh build --release --libc musl
+[Cloud Hypervisor] Binaries placed under /home/adam/cloud_hyp/cloud-hypervisor/cloud-hypervisor/build/cargo_target/aarch64-unknown-linux-musl/release
+
+$ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
+   text    data     bss     dec     hex filename
+2856088  382716    7168 3245972  318794 build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
+```
+
 
 # Run cloud-hypervisor 
 
