@@ -174,7 +174,7 @@ sudo ./target/release/cloud-hypervisor \
           --serial tty \
           --console off
 ```
-启动vm卡住
+vm启动几秒就卡住
 ```
 [    1.200267] EXT4-fs (vda1): re-mounted. Opts: (null). Quota mode: disabled.
 [    1.888490] squashfs: SQUASHFS error: Xattrs in filesystem, these will be ignored
