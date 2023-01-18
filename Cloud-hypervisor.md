@@ -61,23 +61,27 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
 
 # Errors and fix
 
-1.  
+1.  virtualbox已经启动,此时再启动vm,此处提示设备忙
 ```
 thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
 ```
-virtualbox已经启动,此处提示设备忙
 
-2. 
+2. 启动vm里的--disk所指定的文件不存在时报错:
 ```
 Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
 ```
---disk指定的disk找不到
 
-3. VM netowrk
-
---net "tap=virbr,mac=52:54:00:12:34:56"
+3. VM netowrk还没有调通,参考
+```
+https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md
+```
+在启动vm时使用--net "tap=virbr,mac=52:54:00:12:34:56",
 ```
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(ConfigureTap(Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" }))))))
+```
+使用--net fd=3,mac=$mac 3<>$"$tapdevice"
+```
+Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))
 ```
 
 4.Proxy配置
@@ -155,6 +159,26 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
  right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9
  stack backtrace:                                                                                         
  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+```
+10. uart error
+启动vm命令:
+```
+sudo ./target/release/cloud-hypervisor \
+          --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
+          --disk path=$ROOTFS --disk path=/tmp/ubuntu-cloudinit.img  \
+          --cmdline "console=hvc0 root=/dev/vda1 rw" \
+          --cpus boot=4   \
+          --memory size=0,shared=on  \
+          --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
+          --net "tap=,mac=,ip=,mask=" \
+          --serial tty \
+          --console off
+```
+启动vm卡住
+```
+[    1.200267] EXT4-fs (vda1): re-mounted. Opts: (null). Quota mode: disabled.
+[    1.888490] squashfs: SQUASHFS error: Xattrs in filesystem, these will be ignored
+[    1.890036] unable to read xattr id index table
 ```
 
 # Performance test
