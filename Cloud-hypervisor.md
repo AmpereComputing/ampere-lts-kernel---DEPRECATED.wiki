@@ -130,3 +130,26 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
  right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9
  stack backtrace:                                                                                         
  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+# Performance test
+
+```
+$ ./scripts/dev_cli.sh tests --metrics
+Compiling hypervisor v0.1.0 (/cloud-hypervisor/hypervisor)
+error[E0433]: failed to resolve: use of undeclared crate or module `mshv`
+  --> hypervisor/src/lib.rs:77:8
+   |
+77 |     if mshv::MshvHypervisor::is_available()? {
+   |        ^^^^ use of undeclared crate or module `mshv`
+
+error[E0433]: failed to resolve: use of undeclared crate or module `mshv`
+  --> hypervisor/src/lib.rs:78:16
+   |
+78 |         return mshv::MshvHypervisor::new();
+   |                ^^^^ use of undeclared crate or module `mshv`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `hypervisor` due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+```
