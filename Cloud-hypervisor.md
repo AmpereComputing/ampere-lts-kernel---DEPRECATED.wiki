@@ -1,8 +1,13 @@
-编译cloud-hypervisor:
+# Cloud Hypervisor on Altra
 
-在arm64服务器上,不需要指定--target=aarch64-unknown-linux-musl
 
-使用cargo build --release 就可以了.
+## 编译 cloud-hypervisor
+
+Follow doc: https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/building.mdhttps://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/building.md
+
+### Build dynamic linked binary
+
+使用 cargo build --release
 
 编译完成后:
 
@@ -10,8 +15,28 @@ file target/release/cloud-hypervisor
 
 target/release/cloud-hypervisor: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=6188673dff9f9a438cc8bbef34eb769fb3d74575, for GNU/Linux 3.7.0, stripped
 
+### Build static linked binary
 
-cloud-hypervisor运行命令:
+Need to use **musl** as C library. The original doc does not work. On ubunut-2004:
+
+```
+rustup target add aarch64-unknown-linux-musl
+cargo build --release --target=aarch64-unknown-linux-musl --all
+error occurred: Failed to find tool. Is `aarch64-linux-musl-gcc` installed?
+```
+
+Do bellow:
+
+```
+$ sudo apt install musl-tools
+$ CC=musl-gcc cargo build --release --target=aarch64-unknown-linux-musl --all
+
+$ file target/aarch64-unknown-linux-musl/release/cloud-hypervisor
+target/aarch64-unknown-linux-musl/release/cloud-hypervisor: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, BuildID[sha1]=36e2a5f9869eb13fe004323c26794f1cbe2f6842, stripped
+```
+
+
+# Run cloud-hypervisor 
 
   ./target/release/cloud-hypervisor \
           --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
@@ -22,15 +47,16 @@ cloud-hypervisor运行命令:
           --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
           --net "tap=,mac=,ip=,mask="
 
+# Errors and fix
 
-
-thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
+1.  thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
 virtualbox已经启动,此处提示设备忙
 
-Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
+2. Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
 
 --disk指定的disk找不到
 
+3. VM netowrk
 
 --net "tap=virbr,mac=52:54:00:12:34:56"
 
