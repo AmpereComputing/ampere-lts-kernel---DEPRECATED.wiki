@@ -47,9 +47,9 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
 ```
 
 
-# Run cloud-hypervisor 
-
-  ./target/release/cloud-hypervisor \
+### Run cloud-hypervisor 
+```
+./target/release/cloud-hypervisor \
           --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
           --disk path=$ROOTFS path=/tmp/ubuntu-cloudinit.img  \
           --cmdline "console=hvc0 root=/dev/vda1 rw" \
@@ -57,29 +57,37 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
           --memory size=0,shared=on  \
           --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
           --net "tap=,mac=,ip=,mask="
+```
 
 # Errors and fix
 
-1.  thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
+1.  
+```
+thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
+```
 virtualbox已经启动,此处提示设备忙
 
-2. Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
-
+2. 
+```
+Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
+```
 --disk指定的disk找不到
 
 3. VM netowrk
 
 --net "tap=virbr,mac=52:54:00:12:34:56"
-
+```
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(ConfigureTap(Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" }))))))
+```
 
+4.Proxy配置
+```
 [7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
-
+```
 config.json 配置代理要用host的IP,而不是127.0.0.1
 
-```
 /root/.docker/config.json
-
+```
  {
   "proxies":
   {
@@ -93,31 +101,40 @@ config.json 配置代理要用host的IP,而不是127.0.0.1
  }
 ```
 
-ifconfig eno2 0 会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
+5.```ifconfig eno2 0``` 会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
 
-wget --quiet除了不打印下载过程,连报错也不打印,把quiet删了后才打印出error:
-
+6.```wget --quiet``` 除了不打印下载过程,连报错也不打印,把quiet删了后才打印出error:
+```
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
+```
 
+7.
+```
+Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
+```
 把/root/.docker/config.json里的socks5://10.0.0.41:4781换成 http://10.0.0.41:4780 就好了
 
+8.
+```
 cargo build --no-default-features --features kvm,mshv --all --release --target aarch64-unknown-linux-gnu
-
 use of undeclared crate or module `mshv`
-
+```
 mshv是微软贡献 Linux 内核代码，可运行多个 Windows
 
 mshv: 增加对检测嵌套的 hypervisor 的支持
 
 hv, mshv : 改变嵌套 root 分区的中断向量
 
+9.
+```
 Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
 
 thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }', test_infra/src/lib.rs:1232:18
-
+```
 把脚本改成cargo build --all --release --target $BUILD_TARGET
 
 成功了几个测试,但还是失败了
+```
  Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                                     
  Test 'boot_time_ms' .. ok: mean = 413.76223999999996, std_dev = 28.015316271611148                                                                                                                                 
  Test 'boot_time_pmem_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )                                                                                                                
@@ -130,7 +147,7 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
  right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9
  stack backtrace:                                                                                         
  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
-
+```
 
 # Performance test
 
