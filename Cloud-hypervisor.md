@@ -180,6 +180,21 @@ sudo ./target/release/cloud-hypervisor \
 [    1.888490] squashfs: SQUASHFS error: Xattrs in filesystem, these will be ignored
 [    1.890036] unable to read xattr id index table
 ```
+通过kill进程的方式停止vm,可以打印以下错误:
+```
+VMM thread exited with error: Error shutting down VMM: SetTerminalCanon(Error(5))
+thread 'main' panicked at 'called `Result::unwrap()` on an `Err` value: Error(5)', src/main.rs:594:50
+```
+相关代码如下:
+```
+ 589     // SAFETY: trivially safe
+ 590     let on_tty = unsafe { libc::isatty(libc::STDIN_FILENO) } != 0;
+ 591     if on_tty {
+ 592         // Don't forget to set the terminal in canonical mode
+ 593         // before to exit.
+ 594         std::io::stdin().lock().set_canon_mode().unwrap();
+ 595     }
+```
 
 # Performance test
 
