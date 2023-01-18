@@ -101,14 +101,22 @@ config.json 配置代理要用host的IP,而不是127.0.0.1
  }
 ```
 
-5.```ifconfig eno2 0``` 会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
+5.重启网卡
+```
+ifconfig eno2 0
+``` 
+会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
 
-6.```wget --quiet``` 除了不打印下载过程,连报错也不打印,把quiet删了后才打印出error:
+6.wget不支持socks5代理
+```
+wget --quiet
+``` 
+该命令除了不打印下载过程,连报错也不打印,把quiet删了后才打印出error:
 ```
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
 ```
 
-7.
+7.wget配置http代理
 ```
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
 ```
