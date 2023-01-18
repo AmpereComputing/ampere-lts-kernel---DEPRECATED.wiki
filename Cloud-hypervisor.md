@@ -2,19 +2,19 @@
 
 
 ## 编译 cloud-hypervisor
-
-Follow doc: https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/building.mdhttps://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/building.md
-
+Follow doc: 
+```
+https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/building.md
+```
 ### Build dynamic linked binary
-
-使用 cargo build --release
-
-编译完成后:
-
+```
+cargo build --release
+```
+在Arm64服务器上编译完成后:
+```
 file target/release/cloud-hypervisor
-
 target/release/cloud-hypervisor: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=6188673dff9f9a438cc8bbef34eb769fb3d74575, for GNU/Linux 3.7.0, stripped
-
+```
 ### Build static linked binary
 
 Need to use **musl** as C library. The original doc does not work. On ubunut-2004:
