@@ -65,6 +65,8 @@ Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(Configure
 [7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
 
 config.json 配置代理要用host的IP,而不是127.0.0.1
+
+```
 /root/.docker/config.json
 
  {
@@ -78,6 +80,7 @@ config.json 配置代理要用host的IP,而不是127.0.0.1
     }
   }
  }
+```
 
 ifconfig eno2 0 会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
 
