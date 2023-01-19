@@ -217,3 +217,43 @@ For more information about this error, try `rustc --explain E0433`.
 error: could not compile `hypervisor` due to 2 previous errors
 warning: build failed, waiting for other jobs to finish...
 ```
+
+It looks arm64 does not support **mshv** (https://lore.kernel.org/lkml/cover.1667406350.git.jinankjain@linux.microsoft.com/#r).
+
+So change scripts/run_metrics.sh to disable mshv in cloud hypervisor:
+
+```
+diff --git a/scripts/run_metrics.sh b/scripts/run_metrics.sh
+index ea4aa990..ed7b4b39 100755
+--- a/scripts/run_metrics.sh
++++ b/scripts/run_metrics.sh
+@@ -92,7 +92,8 @@ if [[ "${BUILD_TARGET}" == "${TEST_ARCH}-unknown-linux-musl" ]]; then
+     CFLAGS="-I /usr/include/${TEST_ARCH}-linux-musl/ -idirafter /usr/include/"
+ fi
+
+-cargo build --no-default-features --features "kvm,mshv" --all --release --target $BUILD_TARGET
++#cargo build --no-default-features --features "kvm,mshv" --all --release --target $BUILD_TARGET
++cargo build --no-default-features --features "kvm" --all --release --target $BUILD_TARGET
+
+ # setup hugepages
+ echo 6144 | sudo tee /proc/sys/vm/nr_hugepages
+```
+We can get metrics:
+
+```
+{
+  "git_human_readable": "v28.0-231-g3df82337-dirty",
+  "git_revision": "3df82337f1f3bc81f04d787fdd98c8c612b1099f",
+  "git_commit_date": "Fri Jan 13 01:34:59 2023 +0000",
+  "date": "Wed Jan 18 13:33:04 UTC 2023",
+  "results": [
+    {
+      "name": "boot_time_ms",
+      "mean": 295.95369999999997,
+      "std_dev": 10.243182533275483,
+      "max": 316.84599999999995,
+      "min": 285.472
+    },
+
+... ...
+```
