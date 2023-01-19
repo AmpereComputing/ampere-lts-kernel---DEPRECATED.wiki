@@ -262,4 +262,4 @@ We can get metrics:
 ... ...
 ```
 
-It is interesting to note, linux kernel supports booting linux guest on MS hyper-v: https://lore.kernel.org/all/1628092359-61351-1-git-send-email-mikelley@microsoft.com/ . 
+It is interesting to note, linux kernel supports booting linux guest on MS hyper-v on ARM64 HW: https://lore.kernel.org/all/1628092359-61351-1-git-send-email-mikelley@microsoft.com/ . Does that mean we can run cloud hypervisor in that Linux guest? How to install hyper-v on ARM64 HW?
