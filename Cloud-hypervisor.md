@@ -218,7 +218,11 @@ error: could not compile `hypervisor` due to 2 previous errors
 warning: build failed, waiting for other jobs to finish...
 ```
 
-It looks arm64 does not support **mshv** (https://lore.kernel.org/lkml/cover.1667406350.git.jinankjain@linux.microsoft.com/#r).
+It looks cloud hypervisor does not support **mshv** for arm64 (https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/release-notes.md#release-binary-supports-both-mshv-and-kvm).
+```
+Release Binary Supports Both MSHV and KVM
+On x86-64 the binary included in releases supports both the KVM and MSHV hypervisor with runtime detection to identify the correct hypervisor to use.
+```
 
 So change scripts/run_metrics.sh to disable mshv in cloud hypervisor:
 
@@ -257,3 +261,5 @@ We can get metrics:
 
 ... ...
 ```
+
+It is interesting to note, linux kernel supports booting linux guest on MS hyper-v: https://lore.kernel.org/all/1628092359-61351-1-git-send-email-mikelley@microsoft.com/ . 
