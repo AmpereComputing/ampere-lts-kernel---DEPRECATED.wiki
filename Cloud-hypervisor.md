@@ -68,7 +68,7 @@ sudo ./ch-remote --api-socket /tmp/cloud-hypervisor.sock reboot
 
 ### Firmware boot
 #### Rust Hypervisor Firmware
-TBD
+TBD - https://github.com/cloud-hypervisor/rust-hypervisor-firmware/issues/198, pretty new.
 ### EDK2 Firmware
 TBD
 
