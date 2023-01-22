@@ -42,7 +42,7 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
 2856088  382716    7168 3245972  318794 build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
 ```
 
-### Run cloud-hypervisor 
+## Run cloud-hypervisor 
 ```
 ./target/release/cloud-hypervisor \
           --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
@@ -54,7 +54,9 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
           --net "tap=,mac=,ip=,mask="
 ```
 
-We can use **ch-remote** tool to ontrol an running Virtual Machine. See doc: https://www.cloudhypervisor.org/docs/prologue/commands/#ch-remote-binary
+### Control VM with ch-remote
+
+We can use **ch-remote** tool to control an running Virtual Machine. See doc: https://www.cloudhypervisor.org/docs/prologue/commands/#ch-remote-binary
 
 Start a VM with _****--api-socket****_ option
 ```
@@ -63,6 +65,12 @@ sudo ./cloud-hypervisor ...  --api-socket /tmp/cloud-hypervisor.sock
 sudo ./ch-remote --api-socket /tmp/cloud-hypervisor.sock reboot
 
 ```
+
+### Firmware boot
+#### Rust Hypervisor Firmware
+TBD
+### EDK2 Firmware
+TBD
 
 # Performance test
 
