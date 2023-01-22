@@ -70,7 +70,7 @@ sudo ./ch-remote --api-socket /tmp/cloud-hypervisor.sock reboot
 #### Rust Hypervisor Firmware
 TBD - https://github.com/cloud-hypervisor/rust-hypervisor-firmware/issues/198, pretty new.
 ### EDK2 Firmware
-TBD
+TBD - try same build/binary as QEMU FW boot
 
 # Performance test
 
