@@ -142,9 +142,12 @@ It is interesting to note, linux kernel supports booting linux guest on MS hyper
 
 # VMM features
 
-## Verified on arm64
+## Verified on arm64 - work in progress
 ### VM snapshot and restore 
 TBD: https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/snapshot_restore.md
+
+### Kata container with cloud hypervisor
+TBD: https://github.com/kata-containers/documentation/blob/master/design/virtualization.md#cloud-hypervisorkvm
 
 ## Not ready on arm64
 ### vCPU hotplug
