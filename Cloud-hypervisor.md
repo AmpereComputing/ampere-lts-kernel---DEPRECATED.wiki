@@ -274,6 +274,11 @@ vm启动几秒就卡住
 [    1.200267] EXT4-fs (vda1): re-mounted. Opts: (null). Quota mode: disabled.
 [    1.888490] squashfs: SQUASHFS error: Xattrs in filesystem, these will be ignored
 [    1.890036] unable to read xattr id index table
+or
+[    0.001761] Console: colour dummy device 80x25
+[    0.002461] printk: console [tty0] enabled
+[    0.003070] printk: bootconsole [pl11] disabled
+cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:358 -- [Debug I/O port: Kernel code: 0x41] 0.695055 seconds
 ```
 通过kill进程的方式停止vm,可以打印以下错误:
 ```
