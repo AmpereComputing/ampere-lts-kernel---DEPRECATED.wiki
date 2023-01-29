@@ -138,7 +138,7 @@ We can get metrics:
 ... ...
 ```
 
-It is interesting to note, linux kernel supports booting linux guest on MS hyper-v on ARM64 HW: https://lore.kernel.org/all/1628092359-61351-1-git-send-email-mikelley@microsoft.com/ . Does that mean we can run cloud hypervisor in that Linux guest? How to install hyper-v on ARM64 HW 
+It is interesting to note, linux kernel supports booting linux guest on MS hyper-v on ARM64 HW: https://lore.kernel.org/all/1628092359-61351-1-git-send-email-mikelley@microsoft.com/ . Does that mean we can run cloud hypervisor in that Linux guest? How to install hyper-v on ARM64 HW (https://cloudbase.it/linux-on-windows-hyper-v-arm64/)?
 
 # VMM features
 
@@ -295,5 +295,3 @@ thread 'main' panicked at 'called `Result::unwrap()` on an `Err` value: Error(5)
  594         std::io::stdin().lock().set_canon_mode().unwrap();
  595     }
 ```
-
-(https://cloudbase.it/linux-on-windows-hyper-v-arm64/)?
