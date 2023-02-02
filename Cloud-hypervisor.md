@@ -182,7 +182,8 @@ Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(Configure
 ```
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))
 ```
-以下方法仅能在x86平台上验证pass,之前的命令中有一条brctl stp br0 on,导致交换机的端口直接关闭,任何设备接入该端口都没有网络连接,慎用:
+以下方法仅能在x86平台上验证pass,命令./ch-remote --api-socket=/tmp/ch-socket3 add-net tap=chtap1无法在arm VM上生成ens5.
+另外,之前的命令中有一条brctl stp br0 on,导致交换机的端口直接关闭,任何设备接入该端口都没有网络连接,慎用.
 ```
 sudo ./cloud-hypervisor \
         --kernel ./hypervisor-fw \
