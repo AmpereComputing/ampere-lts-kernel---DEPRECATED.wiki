@@ -182,6 +182,37 @@ Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(Configure
 ```
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))
 ```
+以下方法仅能在x86平台上验证pass:
+```
+sudo ./cloud-hypervisor \
+        --kernel ./hypervisor-fw \
+        --console off \
+        --serial tty \
+        --disk path=./focal-server-cloudimg-amd64.raw \
+        --cmdline "root=/dev/vda1 console=hvc0" \
+        --cpus boot=4 \
+        --memory size=1024M \
+        --api-socket=/tmp/ch-socket3
+
+#Create chtap1 on host and create ens5 on VM
+sudo ./ch-remote --api-socket=/tmp/ch-socket3 add-net tap=chtap1         
+
+## in the host machine
+sudo brctl addbr br0             #add bridge
+sudo brctl addif br0 eno2        #add an interface to bridge
+sudo brctl stp br0 off           #不需要STP(生成树协议)等。因为我们只有一个路由器，是绝对不可能形成一个环的，则关闭它
+                                 #关闭生成树协议，减少数据包污染，因为我这里只有一个路由器哦！
+sudo ifconfig eno2 0 up          #以太网物理接口变成了网桥上的两个逻辑端口,成了逻辑网桥设备的一部分，所以不再需要IP地址。将这些IP地址释放掉
+sudo dhclient br0
+route -n
+sudo ip link set dev chtap1 up
+sudo brctl addif br0 chtap1
+sudo iptables -P FORWARD ACCEPT # it is needed to connect to internet
+
+## in the guest
+sudo ip link set dev ens3 up
+sudo dhclient ens3 # (or set static ip using this command:  sudo ip addr add ***.***.***.***/24 dev ens3)
+```
 
 4.Proxy配置
 ```
