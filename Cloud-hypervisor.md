@@ -170,7 +170,8 @@ Error parsing config: Error validating configuration: Product of CPU topology pa
 Error parsing config: Invalid feature in --cpus features list: amx
 ```
 ## [Using virtio-fs](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/fs.md)
-No error
+All pass.
+
 ## [How to hotplug devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/hotplug.md)
 ```
 sudo ./ch-remote --api-socket /tmp/ch-socket3 resize --cpus 8
@@ -197,12 +198,15 @@ Intel功能,arm无此选项
 Error booting VM: VmBoot(MemoryManager(SharedFileSetLen(Os { code: 22, kind: InvalidInput, message: "Invalid argument" })))
 ```
 ## [I/O throttling for network and block devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/io_throttling.md)
+No test case.
+
 ## [Live migration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/live_migration.md)
 ```
  --net ip=192.168.101.1
 [  OK  ] Started Network Time Synchronization.
 [  OK  ] Reached target System Time Set.
 [  OK  ] Reached target System Time Synchronized.
+It will be blocked for a few minutes to wait for the network.
 
 The document require to run cloud-hypervisor in VM,but it return error:
 ./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by ./cloud-hypervisor)
