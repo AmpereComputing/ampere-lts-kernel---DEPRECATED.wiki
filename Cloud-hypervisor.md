@@ -157,6 +157,22 @@ TBD: https://github.com/kata-containers/documentation/blob/master/design/virtual
 ### vCPU hotplug
 Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
+### Network config
+```
+On host:
+sudo ip tuntap add mytap0 mode tap              #Create tap
+sudo brctl addbr br0                            #Create bridge
+sudo brctl addif br0 mytap0 enP9p3s0            #Connect tap and netcard with bridge
+sudo ifconfig mytap0 0 up                       #Clear IP of tap
+sudo ifconfig enP9p3s0 0 up                     #Clear IP of netcard
+sudo dhclient br0                               #Get IP for bridge
+sudo dhclient enP9p3s0                          #Get IP for netcard
+
+Run cloud-hypervisor with --net "tap=mytap0"
+
+On client:
+sudo dhclient enp0s5                 #You can find enp0s5 after run "ip addr"
+```
 
 # Errors and fix
 
