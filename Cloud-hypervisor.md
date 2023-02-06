@@ -95,6 +95,9 @@ error: no suitable video mode found.
 error: no such device: root.
 
 Press any key to continue...
+
+uname -a
+Linux cloud 4.15.0-106-generic
 ```
 
 # Performance test
