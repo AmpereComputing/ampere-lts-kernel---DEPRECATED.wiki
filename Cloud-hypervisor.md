@@ -157,7 +157,7 @@ TBD: https://github.com/kata-containers/documentation/blob/master/design/virtual
 ### vCPU hotplug
 Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
-### Network config
+# Config network on host and client
 ```
 On host:
 sudo ip tuntap add mytap0 mode tap              #Create tap
@@ -171,7 +171,7 @@ sudo dhclient enP9p3s0                          #Get IP for netcard
 Run cloud-hypervisor with --net "tap=mytap0"
 
 On client:
-sudo dhclient enp0s5                            #You can find enp0s5 after run "ip addr"
+sudo dhclient enp0s5                 						#You can find enp0s5 after run "ip addr"
 ```
 
 # Errors and fix
