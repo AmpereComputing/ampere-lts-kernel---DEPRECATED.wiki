@@ -158,6 +158,9 @@ TBD: https://github.com/kata-containers/documentation/blob/master/design/virtual
 Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
 # User documentation on AARCH64
+## [HTTP API](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/api.md)
+TBD
+
 ## [Virtual CPU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/cpu.md)
 ```
   --cpus boot=4,topology=1:1:1:1
