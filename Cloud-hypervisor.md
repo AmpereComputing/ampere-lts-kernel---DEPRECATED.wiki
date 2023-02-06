@@ -157,6 +157,58 @@ TBD: https://github.com/kata-containers/documentation/blob/master/design/virtual
 ### vCPU hotplug
 Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
+# User documentation on AARCH64
+## [Virtual CPU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/cpu.md)
+```
+  --cpus boot=4,topology=1:1:1:1
+Error parsing config: Error validating configuration: Product of CPU topology parts does not match maximum vCPUs
+
+  --cpus features=amx
+Error parsing config: Invalid feature in --cpus features list: amx
+```
+## [Using virtio-fs](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/fs.md)
+No error
+## [How to hotplug devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/hotplug.md)
+```
+sudo ./ch-remote --api-socket /tmp/ch-socket3 resize --cpus 8
+Error running command: Server responded with an error: InternalServerError: ApiError(VmResize(CpuManager(VcpuCreate(Failed to create Vcpu: Device or resource busy (os error 16)
+sudo ./ch-remote --api-socket /tmp/ch-socket3 add-fs tag=myfs,socket=/tmp/virtiofs.sock
+Error running command: Server responded with an error: InternalServerError: ApiError(VmAddFs(ConfigValidation(VhostUserRequiresSharedMemory)))
+
+sudo ./ch-remote --api-socket /tmp/ch-socket3 add-net tap=chtap0
+{"id":"_net2","bdf":"0000:00:05.0"}
+但VM没有新增虚拟网卡
+
+sudo ./ch-remote --api-socket /tmp/ch-socket3 add-pmem file=/tmp/ubuntu-cloudinit_2.img
+{"id":"_pmem4","bdf":"0000:00:06.0"}
+sudo ./ch-remote --api-socket /tmp/ch-socket3 add-vsock cid=3,socket=/tmp/vsock.sock
+命令运行成功,但不知道在VM中如何验证
+```
+
+## [How to use Intel SGX](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/intel_sgx.md)
+Intel功能,arm无此选项
+
+## [vIOMMU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/iommu.md)
+```
+ --memory size=8G,hugepages=on 不识别hugepages=on,看help是支持的
+Error booting VM: VmBoot(MemoryManager(SharedFileSetLen(Os { code: 22, kind: InvalidInput, message: "Invalid argument" })))
+```
+## [I/O throttling for network and block devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/io_throttling.md)
+## [Live migration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/live_migration.md)
+```
+ --net ip=192.168.101.1
+[  OK  ] Started Network Time Synchronization.
+[  OK  ] Reached target System Time Set.
+[  OK  ] Reached target System Time Synchronized.
+
+The document require to run cloud-hypervisor in VM,but it return error:
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by ./cloud-hypervisor)
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by ./cloud-hypervisor)
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by ./cloud-hypervisor)
+
+TBD
+```
+
 # Config network on host and client
 ```
 On host:
