@@ -69,8 +69,33 @@ sudo ./ch-remote --api-socket /tmp/cloud-hypervisor.sock reboot
 ### Firmware boot
 #### Rust Hypervisor Firmware
 TBD - https://github.com/cloud-hypervisor/rust-hypervisor-firmware/issues/198, pretty new.
+```
+使用CLOUDHV_EFI.fd启动VM时卡住,配合--serial tty --console off可以启动GRUB,但启动ubuntu时报错:
+Synchronous Exception at 0x000000006B8D5624
+```
+
 ### EDK2 Firmware
 TBD - https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md#building-uefi-firmware-for-aarch64
+```
+用hypervisor-fw_arm64,配置focal-server-cloudimg-arm64.raw,启动后马上报错
+Found EFI partition
+Filesystem ready
+Error loading default entry: File(NotFound)
+Using EFI boot.
+Found bootloader: /EFI/BOOT/BOOTAA64.EFI
+
+用hypervisor-fw_arm64和bionic-server-cloudimg-arm64.raw,可以成功启动vm
+Found EFI partition
+Filesystem ready
+Error loading default entry: File(NotFound)
+Using EFI boot.
+Found bootloader: /EFI/BOOT/BOOTAA64.EFI
+Executable loaded
+error: no suitable video mode found.
+error: no such device: root.
+
+Press any key to continue...
+```
 
 # Performance test
 
