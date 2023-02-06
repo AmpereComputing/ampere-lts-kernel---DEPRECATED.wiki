@@ -171,7 +171,7 @@ sudo dhclient enP9p3s0                          #Get IP for netcard
 Run cloud-hypervisor with --net "tap=mytap0"
 
 On client:
-sudo dhclient enp0s5                 						#You can find enp0s5 after run "ip addr"
+sudo dhclient enp0s5                            #You can find enp0s5 after run "ip addr"
 ```
 
 # Errors and fix
