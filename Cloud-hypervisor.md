@@ -244,7 +244,7 @@ The document require to run cloud-hypervisor in VM,but it return error:
 TBD
 ```
 
-# VM network
+## [Using a MACvTAP bridge to place a VM on the host network](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md)
 
 Following the [macvtap setup doc](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md) to setup macvtap, CLH report error. Details in:
 https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084
@@ -267,6 +267,85 @@ Run cloud-hypervisor with --net "tap=mytap0"
 On VM:
 sudo dhclient enp0s5                            #You can find enp0s5 after run "ip addr"
 ```
+## [Advanced memory configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/memory.md)
+```
+这两条命令在VM中的内存总量是1.5G,其他的都是1G
+--memory size=1G,hotplug_method=virtio-mem,hotplug_size=1G,hotplugged_size=512M
+--memory size=0,hotplug_method=virtio-mem --memory-zone id=mem0,size=1G,hotplug_size=1G,hotplugged_size=512M
+
+ --memory size=0 --memory-zone id=mem0,size=1G,hotplug_size=1G
+cloud-hypervisor: 4.763259ms: <vmm> ERROR:vmm/src/memory_manager.rs:741 -- Invalid to set ACPI hotplug method for memory zones
+Error booting VM: VmBoot(MemoryManager(InvalidHotplugMethodWithMemoryZones))
+正确配置:
+--memory size=0,hotplug_method=virtio-mem --memory-zone id=mem0,size=1G,hotplug_size=1G
+
+--numa guest_numa_id=0
+thread 'main' panicked at 'called `Option::unwrap()` on a `None` value', vmm/src/config.rs:1897:67
+
+ --numa guest_numa_id=0,cpus=[1-3,7] guest_numa_id=1,cpus=[0,4-6]
+Unrecognized argument: guest_numa_id=1,cpus=[0,4-6]
+
+ --memory size=0 --memory-zone id=mem0,size=1G --memory-zone id=mem1,size=1G --memory-zone id=mem2,size=1G --numa guest_numa_id=0,memory_zones=[mem0,mem2] --numa guest_numa_id=1,                         memory_zones=mem1
+thread 'vmm' panicked at 'called `Option::unwrap()` on a `None` value', arch/src/aarch64/fdt.rs:729:22
+
+ --sgx-epc id=epc0,size=32M id=epc1,size=64M id=epc2,size=32M
+ --numa guest_numa_id=0,sgx_epc_sections=epc1 --numa guest_numa_id=1,sgx_epc_sections=[epc0,epc2]
+Arm不支持sgx
+```
+## [Snapshot & Restore of a VM](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/snapshot_restore.md)
+```
+sudo ./cloud-hypervisor --api-socket /tmp/ch0 --restore source_url=file:///home/dom/cloud-hypervisor/bin/dir
+Blocked,output nothing.
+
+# First terminal
+sudo ./cloud-hypervisor --api-socket /tmp/ch0
+
+# Second terminal
+sudo ./ch-remote --api-socket /tmp/ch0 restore source_url=file:///home/dom/cloud-hypervisor/bin/dir/
+Return immediately,output nothing.
+```
+
+## [Building a UEFI firmware for use with Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md)
+```
+使用CLOUDHV_EFI.fd启动VM时卡住,配合--serial tty --console off可以启动GRUB,但启动ubuntu时报错:
+Synchronous Exception at 0x000000006B8D5624
+```
+
+## [Using VFIO to passthrough PCI devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio.md)
+```
+确认/sys/bus/pci/devices/0003:04:00.0/下有多个文件
+用 --device path=/sys/bus/pci/devices/0003:04:00.0/启动vm
+Error booting VM: VmBoot(DeviceManager(VfioCreate(OpenGroup(Os { code: 2, kind: NotFound, message: "No such file or directory" }, "44"))))
+
+--device 'path=/sys/bus/pci/devices/0003\:04\:00.0/
+Error booting VM: VmBoot(DeviceManager(VfioCreate(InvalidPath)))
+```
+## [Emulated NVMe controller via vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio-user.md)
+```
+ --user-device socket=/tmp/vfio-user.sock
+cloud-hypervisor: 97.668894ms: <vmm> WARN:vfio_user/src/lib.rs:627 -- Ignoring unsupported vfio region capability (id = '2')
+thread 'vmm' panicked at 'not implemented', pci/src/vfio.rs:641:21
+
+./scripts/rpc.py nvmf_subsystem_add_listener nqn.2019-07.io.spdk:cnode -t VFIOUSER -a /tmp/nvme-vfio-user/ -s 0
+[2023-02-08 02:33:57.142873] vfio_user.c:4409:nvmf_vfio_user_listen: *ERROR*: /tmp/nvme-vfio-user/: error to mmap file /tmp/nvme-vfio-user//bar0: Invalid argument.
+[2023-02-08 02:33:57.142990] nvmf.c: 676:spdk_nvmf_tgt_listen_ext: *ERROR*: Unable to listen on address '/tmp/nvme-vfio-user/'
+
+ --user-device socket=/tmp/nvme-vfio-user/cntrl
+Error booting VM: VmBoot(DeviceManager(VfioUserCreateClient(Connect(Os { code: 2, kind: NotFound, message: "No such file or directory" }))))
+cntrl不存在,不知道如何获取
+```
+
+## [Using virtio-fs as as a root filesystem](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/virtiofs-root.md)
+```
+VM可以启动,但linux无法启动,一直卡住
+https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/virtiofs-root.md#to-create-the-vm-rootfs
+for循环中所有提到的文件在host上都找不到.
+```
+## [Running and debugging Windows guests](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/windows.md)
+TBD
+
+
+
 
 # Errors and fix
 
