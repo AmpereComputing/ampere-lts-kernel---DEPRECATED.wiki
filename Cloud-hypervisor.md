@@ -244,7 +244,14 @@ The document require to run cloud-hypervisor in VM,but it return error:
 TBD
 ```
 
-# Config network on host and client
+# VM network
+
+Following the [macvtap setup doc](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md) to setup macvtap, CLH report error. Details in:
+https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084
+https://github.com/cloud-hypervisor/cloud-hypervisor/issues/4917
+
+Workaround is to use bridge/tap instead:
+
 ```
 On host:
 sudo ip tuntap add mytap0 mode tap              #Create tap
@@ -257,7 +264,7 @@ sudo dhclient enP9p3s0                          #Get IP for netcard
 
 Run cloud-hypervisor with --net "tap=mytap0"
 
-On client:
+On VM:
 sudo dhclient enp0s5                            #You can find enp0s5 after run "ip addr"
 ```
 
