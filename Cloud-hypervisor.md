@@ -187,7 +187,7 @@ Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
 # User documentation on AARCH64
 ## [HTTP API](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/api.md)
-TBD
+Works: ./ch-remote --api-socket
 
 ## [Virtual CPU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/cpu.md)
 ```
@@ -216,9 +216,6 @@ sudo ./ch-remote --api-socket /tmp/ch-socket3 add-pmem file=/tmp/ubuntu-cloudini
 sudo ./ch-remote --api-socket /tmp/ch-socket3 add-vsock cid=3,socket=/tmp/vsock.sock
 命令运行成功,但不知道在VM中如何验证
 ```
-
-## [How to use Intel SGX](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/intel_sgx.md)
-Intel功能,arm无此选项
 
 ## [vIOMMU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/iommu.md)
 ```
