@@ -72,6 +72,11 @@ TBD - https://github.com/cloud-hypervisor/rust-hypervisor-firmware/issues/198, p
 ```
 使用CLOUDHV_EFI.fd启动VM时卡住,配合--serial tty --console off可以启动GRUB,但启动ubuntu时报错:
 Synchronous Exception at 0x000000006B8D5624
+
+Reference cloud-hypervisor/scripts/common-aarch64.sh:
+Reset edk2 to 46b4606ba23498d3d0e66b53e498eb3d5d592586,reset edk2-platforms to 8227e9e9f6a8aefbd772b40138f835121ccb2307,
+reset acpica to b9c69f81a05c45611c91ea9cbce8756078d76233.
+Rebuild CLOUDHV_EFI.fd,then VM can work.
 ```
 
 ### EDK2 Firmware
