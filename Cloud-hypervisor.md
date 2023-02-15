@@ -189,7 +189,7 @@ TBD: https://github.com/kata-containers/documentation/blob/master/design/virtual
 Not ready for ARM64. Refer to: https://github.com/cloud-hypervisor/linux/pull/13
 
 ## [HTTP API](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/api.md)
-Works: ./ch-remote --api-socket
+All pass
 
 ## [Virtual CPU configuration](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/cpu.md)
 ```
