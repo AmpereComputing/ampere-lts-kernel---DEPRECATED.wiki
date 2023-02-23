@@ -5,6 +5,7 @@ Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(21477
 ```
 
 ## Use network bridge instead of macvtap to obtain effective network:
+Reference https://github.com/cloud-hypervisor/cloud-hypervisor/issues/4917
 ```
 On host:
 sudo ip tuntap add mytap0 mode tap              #Create tap
@@ -25,9 +26,11 @@ sudo dhclient enp0s5                            #You can find enp0s5 after run "
 
 Following the [macvtap setup doc](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md) to setup macvtap, CLH report error. 
 
-Details in:https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084
+Details in: https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084
 
-Follow the advice from [michael2012z](https://github.com/michael2012z) ,we check a test case:
+
+
+Following the advice from [michael2012z](https://github.com/michael2012z) ,we check a test case:
 ```
 ./scripts/dev_cli.sh tests --integration -- --test-filter test_macvtap_hotplug
 ```
