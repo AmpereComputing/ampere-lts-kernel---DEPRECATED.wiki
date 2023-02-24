@@ -47,7 +47,7 @@ On VM:
 sudo dhclient enp0s5                            #You can find enp0s5 after run "ip addr"
 ```
 
-## We have tried something for macvtap:
+## We have tried test_macvtap_hotplug for macvtap:
 
 Following the [macvtap setup doc](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md) to setup macvtap, CLH report error. 
 
