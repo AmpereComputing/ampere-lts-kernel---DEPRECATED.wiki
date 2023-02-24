@@ -1,4 +1,29 @@
 ## Current state:
+The right way to run VM with macvtap:
+```
+sudo su
+./target/release/cloud-hypervisor --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image --disk path=../focal-server-cloudimg-arm64.raw,iommu=on --disk path=/tmp/ubuntu-cloudinit.img --cmdline 'console=hvc0 root=/dev/vda1 rw' --cpus boot=4 --memory size=0,shared=on --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 --api-socket /tmp/cloud-hypervisor.sock --net fd=3,mac=c2:67:4f:53:29:cb 3<>/dev/tap9
+
+or
+
+sudo ./target/release/cloud-hypervisor \
+        --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
+        --disk path=$ROOTFS,iommu=on --disk path=/tmp/ubuntu-cloudinit.img \
+        --cmdline "console=hvc0 root=/dev/vda1 rw" \
+        --cpus boot=4   \
+        --memory size=0,shared=on  \
+        --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
+        --api-socket /tmp/cloud-hypervisor.sock \
+        3<>$"$tapdevice"
+``` 
+On VM:
+```
+ip addr
+sudo dhclient ens4p0
+```
+
+
+## Previous state:
 We can't use `--net fd=3,mac=$mac 3<>$"$tapdevice"` in the shell script,it return:
 ```
 Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))
