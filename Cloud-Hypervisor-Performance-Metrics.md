@@ -1,3 +1,5 @@
+## Build failed with MSHV option
+Reference document:[performance-metrics](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/performance_metrics.md#performance-metrics)
 ```
 $ ./scripts/dev_cli.sh tests --metrics
 Compiling hypervisor v0.1.0 (/cloud-hypervisor/hypervisor)
@@ -67,3 +69,16 @@ It is interesting to note, linux kernel supports booting linux guest on MS hyper
 * Run Linux in hyper-v root partition (https://scholz.ruhr/blog/hyper-v-on-linux-yes-this-way-around/)
 * Run CLH in root partition
 * Create ARM64 VMs
+
+## Disable mshv 
+Test the command of `./scripts/dev_cli.sh tests --metrics -- -- --report-file /tmp/metrics.json`,it reports error:
+```
+thread '<unnamed>' panicked at 'assertion failed: `(left == right)`                                                                                                                                                
+  left: `0`,                                                                                                                                                                                                       
+ right: `2`: Expecting two matching lines for 'Debug I/O port: Kernel code'', performance-metrics/src/performance_tests.rs:176:9      
+```
+The meaning of this error is to find two sentences "Debug I/O port: Kernel code" in the output, but only one sentence.
+
+I modify PerformanceTest::control::test_timeout in performance-metrics/src/main.rs from 2 to 3,the following cases passed
+`boot_time_ms,boot_time_pmem_ms,boot_time_16_vcpus_ms,boot_time_16_vcpus_pmem_ms`
+
