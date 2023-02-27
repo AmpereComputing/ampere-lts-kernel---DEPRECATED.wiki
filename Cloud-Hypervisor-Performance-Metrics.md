@@ -74,6 +74,7 @@ It is interesting to note, linux kernel supports booting linux guest on MS hyper
 
 # Erros and solution:
 Test command of `./scripts/dev_cli.sh tests --metrics -- -- --report-file /tmp/metrics.json`
+
 The command calls:`TEST_ARCH=aarch64 BUILD_TARGET=aarch64-unknown-linux-gnu  target/aarch64-unknown-linux-gnu/release/performance-metrics`
 ### 1.
 ```
