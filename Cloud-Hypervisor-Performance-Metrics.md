@@ -70,8 +70,12 @@ It is interesting to note, linux kernel supports booting linux guest on MS hyper
 * Run CLH in root partition
 * Create ARM64 VMs
 
-## Disable mshv 
-Test the command of `./scripts/dev_cli.sh tests --metrics -- -- --report-file /tmp/metrics.json`,it reports error:
+# All tests without mshv.
+
+# Erros and solution:
+Test command of `./scripts/dev_cli.sh tests --metrics -- -- --report-file /tmp/metrics.json`
+The command calls:`TEST_ARCH=aarch64 BUILD_TARGET=aarch64-unknown-linux-gnu  target/aarch64-unknown-linux-gnu/release/performance-metrics`
+### 1.
 ```
 thread '<unnamed>' panicked at 'assertion failed: `(left == right)`                                                                                                                                                
   left: `0`,                                                                                                                                                                                                       
@@ -81,4 +85,19 @@ The meaning of this error is to find two sentences "Debug I/O port: Kernel code"
 
 I modify PerformanceTest::control::test_timeout in performance-metrics/src/main.rs from 2 to 3,the following cases passed
 `boot_time_ms,boot_time_pmem_ms,boot_time_16_vcpus_ms,boot_time_16_vcpus_pmem_ms`
+
+### 2.
+```
+Test 'virtio_net_throughput_single_queue_rx_gbps' running .. (control: test_timeout = 10s, test_iterations = 5, num_queues = 2, queue_size = 256, rx = true, bandwidth = true, overrides: )
+"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" "--cpus" "boot=2" "--memory" "size=4G" "--kernel" "/root/workloads/Image" "--cmdline" "root=/dev/vda1 console=hvc0 rw systemd.journald.forward_to_conso
+le=1" "--disk" "path=/tmp/chT6TyJG/osdisk.img" "--disk" "path=/tmp/chT6TyJG/cloudinit" "--net" "tap=,mac=12:34:56:78:90:00,ip=172.19.0.1,mask=255.255.255.0,num_queues=2,queue_size=256"
+
+ ==== Start 'wait_vm_boot' (FAILED) ====                                                                                                                                                                            
+                                                                                                                                                                                                                   
+duration ="120.102775817s, timeout = 120s"                                                                                                                                                                         
+listen_addr="0.0.0.0:8000"                                                                                                                                                                                         
+expected_guest_addr="172.19.0.2"                                                                                                                                                                                   
+message=""                                                                                                                                                                                                         
+error="EpollWaitTimeout"
+```
 
