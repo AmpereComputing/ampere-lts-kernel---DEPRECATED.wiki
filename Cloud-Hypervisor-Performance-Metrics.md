@@ -101,4 +101,7 @@ expected_guest_addr="172.19.0.2"
 message=""                                                                                                                                                                                                         
 error="EpollWaitTimeout"
 ```
-
+Solution:
+```
+apt install iperf3
+```
