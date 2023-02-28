@@ -4,6 +4,12 @@
 
 Follow doc: https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md
 
+### make sure host kernel enabled tap, tun and macvtap:
+```
+modprobe tap
+modprobe tun
+```
+
 ### net fd=[fd],mac=[MAC] [fd]<>/dev/tapX
 
 Make sure do NOT run CLH with **sudo**, otherwise there will be error: `Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))`
