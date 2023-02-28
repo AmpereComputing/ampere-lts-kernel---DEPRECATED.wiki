@@ -110,7 +110,7 @@ Rebuild CLOUDHV_EFI.fd.
 I have created a issue:https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202
 
 # Performance test
-Please check [Cloud-Hypervisor Performance Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics)
+Details:[Cloud-Hypervisor Performance Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics)
 
 
 # VMM features
@@ -120,4 +120,4 @@ Details:[Features-and-functionality](https://github.com/AmpereComputing/ampere-l
 
 
 # Errors and fix
-Please reference:[Errors-and-fix](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Errors-and-fix)
+Details:[Errors-and-fix](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Errors-and-fix)
