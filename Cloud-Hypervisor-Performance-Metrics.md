@@ -88,7 +88,18 @@ thread '<unnamed>' panicked at 'assertion failed: `(left == right)`
 ```
 The meaning of this error is to find two sentences "Debug I/O port: Kernel code" in the output, but only one sentence.
 
-I modify PerformanceTest::control::test_timeout in performance-metrics/src/main.rs from 2 to 3,the following cases passed
+The correct output is as follows:
+```
+==== Start cloud-hypervisor command-line ====
+
+"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" "--cpus" "boot=1" "--memory" "size=1G" "--kernel" "/root/workloads/Image" "--cmdline" "root=/dev/vda1 console=hvc0 rw systemd.journald.forward_to_console=1" "--console" "off" "--disk" "path=/tmp/chlaarGk/osdisk.img" "--disk" "path=/tmp/chlaarGk/cloudinit"
+
+==== End cloud-hypervisor command-line ====
+cloud-hypervisor: 2.606113s: <vcpu0> WARN:devices/src/legacy/uart_pl011.rs:358 -- [Debug I/O port: Kernel code: 0x40] 2.2603196 seconds
+cloud-hypervisor: 3.624890s: <vcpu0> WARN:devices/src/legacy/uart_pl011.rs:358 -- [Debug I/O port: Kernel code: 0x41] 3.3621974 seconds
+```
+
+I modify PerformanceTest::control::test_timeout in performance-metrics/src/main.rs from 2 to 5,the following cases passed
 `boot_time_ms,boot_time_pmem_ms,boot_time_16_vcpus_ms,boot_time_16_vcpus_pmem_ms`
 
 ### 2.
