@@ -60,9 +60,10 @@ docker run --workdir /cloud-hypervisor --rm --privileged --security-opt seccomp=
 Or invoke the test directly:
 ```
 USER=root CH_LIBC=gnu ./scripts/run_integration_tests_aarch64.sh --hypervisor kvm --test-filter test_macvtap_hotplug 2>&1 | tee tlog
+Or:
+cargo test common_parallel::test_macvtap_hotplug --target aarch64-unknown-linux-gnu -- --nocapture 2>&1 | tee tlog_cargo`
+```
 
-
-`cargo test common_parallel::test_macvtap_hotplug --target aarch64-unknown-linux-gnu -- --nocapture 2>&1 | tee tlog_cargo`
 ```
 command = sudo ip link delete guestmacvtap1
 command = sudo ip link delete hostmacvtap1
