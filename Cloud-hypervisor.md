@@ -222,10 +222,7 @@ Return immediately,output nothing.
 ```
 
 ## [Building a UEFI firmware for use with Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md)
-```
-使用CLOUDHV_EFI.fd启动VM时卡住,配合--serial tty --console off可以启动GRUB,但启动ubuntu时报错:
-Synchronous Exception at 0x000000006B8D5624
-```
+Please reference [edk2-firmware](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor/_edit#edk2-firmware)
 
 ## [Using VFIO to passthrough PCI devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio.md)
 ```
