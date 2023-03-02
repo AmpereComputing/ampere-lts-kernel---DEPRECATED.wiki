@@ -92,17 +92,7 @@ thread 'vmm' panicked at 'called `Option::unwrap()` on a `None` value', arch/src
 Arm不支持sgx
 ```
 ## [Snapshot & Restore of a VM](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/snapshot_restore.md)
-```
-sudo ./cloud-hypervisor --api-socket /tmp/ch0 --restore source_url=file:///home/dom/cloud-hypervisor/bin/dir
-Blocked,output nothing.
-
-# First terminal
-sudo ./cloud-hypervisor --api-socket /tmp/ch0
-
-# Second terminal
-sudo ./ch-remote --api-socket /tmp/ch0 restore source_url=file:///home/dom/cloud-hypervisor/bin/dir/
-Return immediately,output nothing.
-```
+All pass
 
 ## [Building a UEFI firmware for use with Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md)
 Please reference [edk2-firmware](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor/_edit#edk2-firmware)
