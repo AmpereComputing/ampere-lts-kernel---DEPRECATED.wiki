@@ -53,7 +53,13 @@ Make sure boot VM with UEFI:
 While ACPI requires UEFI booting. That means you must boot the VM from a firmware, not from the direct kernel. This restriction is only for AArch64. On X86, the VM booting from direct kernel can also play ACPI (and hotplug of course).
 ```
 
-CLH integration test includes `test_macvtap_hotplug`:
+Setup steps refer to https://github.com/cloud-hypervisor/cloud-hypervisor/issues/4917#issuecomment-1336125939
+```
+# suppose host sets up /dev/tap9
+sudo ./cloud-hypervisor/cloud-hypervisor/target/release/ch-remote --api-socket /tmp/cloud-hypervisor.sock add-net tap=tap9
+```
+
+Or, refer to CLH integration test case: `test_macvtap_hotplug`:
 
 ```
 ./scripts/dev_cli.sh tests --integration -- --test-filter test_macvtap_hotplug
@@ -70,6 +76,7 @@ Or:
 cargo test common_parallel::test_macvtap_hotplug --target aarch64-unknown-linux-gnu -- --nocapture 2>&1 | tee tlog_cargo`
 ```
 
+The test case actually did bellow setup:
 ```
 command = sudo ip link delete guestmacvtap1
 command = sudo ip link delete hostmacvtap1
