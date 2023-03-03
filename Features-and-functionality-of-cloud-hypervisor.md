@@ -43,6 +43,20 @@ sudo ./ch-remote --api-socket /tmp/ch-socket3 add-vsock cid=3,socket=/tmp/vsock.
  --memory size=8G,hugepages=on 不识别hugepages=on,看help是支持的
 Error booting VM: VmBoot(MemoryManager(SharedFileSetLen(Os { code: 22, kind: InvalidInput, message: "Invalid argument" })))
 ```
+
+The following code returns SharedFileSetLen:
+```
+vmm/src/memory_manager.rs
+f.set_len(size as u64).map_err(Error::SharedFileSetLen)?;
+The size is 3154116608.
+```
+After modifying to the following configuration, the VM can be started normally.
+```
+--memory size=2G,hugepages=on
+--cmdline "console=ttyS0 console=hvc0 root=/dev/vda1 rw hugepagesz=2M hugepages=512"
+The size changes to 2147483648 for set_len.
+```
+
 ## [I/O throttling for network and block devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/io_throttling.md)
 No test case.
 
