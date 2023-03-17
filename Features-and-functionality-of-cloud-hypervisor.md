@@ -125,6 +125,14 @@ Error booting VM: VmBoot(DeviceManager(VfioCreate(OpenGroup(Os { code: 2, kind: 
 --device 'path=/sys/bus/pci/devices/0003\:04\:00.0/
 Error booting VM: VmBoot(DeviceManager(VfioCreate(InvalidPath)))
 ```
+Solution:
+```
+echo 0003:04:00.0 > /sys/bus/pci/devices/0003\:04\:00.0/driver/unbind
+echo 144d a808 > /sys/bus/pci/drivers/vfio-pci/new_id
+ls /dev/vfio/
+46  vfio
+```
+
 ## [Emulated NVMe controller via vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio-user.md)
 ```
  --user-device socket=/tmp/vfio-user.sock
