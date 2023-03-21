@@ -114,7 +114,7 @@ Remember the VM is restored in a state, which was the VM's state when it was sna
 ```
 
 ## [Building a UEFI firmware for use with Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md)
-Please reference [edk2-firmware](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor/_edit#edk2-firmware)
+Please reference [edk2-firmware](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor/#edk2-firmware)
 
 ## [Using VFIO to passthrough PCI devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio.md)
 ```
