@@ -94,6 +94,8 @@ Linux cloud 4.15.0-106-generic
 ```
 
 ### EDK2 Firmware
+CH issue:[The latest CLOUDHV_EFI.fd can not start aarch64 VM](https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202)
+
 TBD - https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/uefi.md#building-uefi-firmware-for-aarch64
 
 使用CLOUDHV_EFI.fd启动VM时卡住,配合--serial tty --console off可以启动GRUB,但启动ubuntu时报错:
