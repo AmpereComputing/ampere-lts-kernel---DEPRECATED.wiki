@@ -117,6 +117,7 @@ Remember the VM is restored in a state, which was the VM's state when it was sna
 Please reference [edk2-firmware](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor/#edk2-firmware)
 
 ## [Using VFIO to passthrough PCI devices](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio.md)
+CH issue:[VM starts failed when use parameter of vfio on Ampere Altra](https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5292)
 ```
 确认/sys/bus/pci/devices/0003:04:00.0/下有多个文件
 用 --device path=/sys/bus/pci/devices/0003:04:00.0/启动vm
@@ -133,7 +134,10 @@ ls /dev/vfio/
 46  vfio
 ```
 
+
 ## [Emulated NVMe controller via vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio-user.md)
+CH discussion:[Failed to start VM when using feature of vfio-user on aarch64 platform.](https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5289)
+
 ```
  --user-device socket=/tmp/vfio-user.sock
 cloud-hypervisor: 97.668894ms: <vmm> WARN:vfio_user/src/lib.rs:627 -- Ignoring unsupported vfio region capability (id = '2')
