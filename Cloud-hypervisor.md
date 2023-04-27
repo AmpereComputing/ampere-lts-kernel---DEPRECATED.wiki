@@ -111,6 +111,10 @@ Rebuild CLOUDHV_EFI.fd.
 ```
 I have created a issue:https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202
 
+# Network
+How does a virtual machine automatically obtain an IP address:
+https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274
+
 # Performance test
 Details:[Cloud-Hypervisor Performance Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics)
 
