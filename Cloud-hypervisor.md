@@ -144,17 +144,19 @@ Run "nc -l 8001" on host,after receive "booted",I can connect the VM by `ssh clo
 
 More details:https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274
 ```
-Q & A:
+Q&A:
 ```
-Q:What mean is --net id=net123,tap=,mac=12:34:56:78:90:ab,ip=192.168.2.1,mask=255.255.255.0
-A:We can find 
+Q:What does "--net id=net123,tap=,mac=12:34:56:78:90:ab,ip=192.168.2.1,mask=255.255.255.0" mean?
+A:We can find id0 in test_data/cloud-init/ubuntu/network-config.
   id0:
     match:
       macaddress: 12:34:56:78:90:ab
     addresses:
     - 192.168.2.2/24
     gateway4: 192.168.2.1
-in test_data/cloud-init/ubuntu/network-config.Cloud-init detects the mac address and sets the specified ip address.
+
+Cloud-init detects the mac address and sets the specified ip address.
+Please find more details in https://cloudinit.readthedocs.io/en/latest/
 ```
 
 # Performance test
