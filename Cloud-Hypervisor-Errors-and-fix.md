@@ -1,14 +1,14 @@
-1.  virtualbox已经启动,此时再启动vm,此处提示设备忙
+## virtualbox已经启动,此时再启动vm,此处提示设备忙
 ```
 thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
 ```
 
-2. 启动vm里的--disk所指定的文件不存在时报错:
+## 启动vm里的--disk所指定的文件不存在时报错:
 ```
 Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
 ```
 
-3. VM netowrk还没有调通,参考
+## VM netowrk还没有调通,参考
 ```
 https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md
 ```
@@ -52,7 +52,7 @@ sudo ip link set dev ens3 up
 sudo dhclient ens3 # (or set static ip using this command:  sudo ip addr add ***.***.***.***/24 dev ens3)
 ```
 
-4.Proxy配置
+## Proxy配置
 ```
 [7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
 ```
@@ -73,13 +73,13 @@ config.json 配置代理要用host的IP,而不是127.0.0.1
  }
 ```
 
-5.重启网卡
+## 重启网卡
 ```
 ifconfig eno2 0
 ``` 
 会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
 
-6.wget不支持socks5代理
+## wget不支持socks5代理
 ```
 wget --quiet
 ``` 
@@ -88,13 +88,13 @@ wget --quiet
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
 ```
 
-7.wget配置http代理
+## wget配置http代理
 ```
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
 ```
 把/root/.docker/config.json里的socks5://10.0.0.41:4781换成 http://10.0.0.41:4780 就好了
 
-8.
+## MSHV
 ```
 cargo build --no-default-features --features kvm,mshv --all --release --target aarch64-unknown-linux-gnu
 use of undeclared crate or module `mshv`
@@ -105,7 +105,7 @@ mshv: 增加对检测嵌套的 hypervisor 的支持
 
 hv, mshv : 改变嵌套 root 分区的中断向量
 
-9.
+## boot_time
 ```
 Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
 
@@ -128,7 +128,7 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
  stack backtrace:                                                                                         
  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
 ```
-10. uart error
+## uart error
 启动vm命令:
 ```
 sudo ./target/release/cloud-hypervisor \
