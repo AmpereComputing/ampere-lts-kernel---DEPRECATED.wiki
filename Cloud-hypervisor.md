@@ -154,8 +154,10 @@ A:We can find id0 in test_data/cloud-init/ubuntu/network-config.
     addresses:
     - 192.168.2.2/24
     gateway4: 192.168.2.1
+And some other ids with different mac and ip address.
 
 Cloud-init detects the mac address "12:34:56:78:90:ab" and sets the specified ip address "192.168.2.2" to VM.
+
 We can find "192.168.2.1" and "aa:16:ea:a7:03:93" after call ifconfig on host.
 
 Please find more details in https://cloudinit.readthedocs.io/en/latest/
