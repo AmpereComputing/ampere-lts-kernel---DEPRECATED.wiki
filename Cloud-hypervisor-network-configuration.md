@@ -3,12 +3,14 @@ We can follow  [macvtap-bridge](https://github.com/cloud-hypervisor/cloud-hyperv
 
 To make '3<>/dev/tapX' work, we cannot run cloud hypervisor as sudo.
 
+If the VM can't browse internet,please try `dhclient` in VM.
+
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084`.
 
 # vmtap
 When I research integration test case,I find a way to configure a IP address with cloud-init for VM.
 
-1. modify test_data/cloud-init/ubuntu/user-data
+### 1. modify test_data/cloud-init/ubuntu/user-data
 ```
 -        echo -n "@DEFAULT_TCP_LISTENER_MESSAGE" > /dev/tcp/@HOST_IP/@TCP_LISTENER_PORT
 +        echo -n "booted" > /dev/tcp/192.168.2.1/8001
@@ -19,7 +21,7 @@ prepare_cloudinit
   user_data_string.replace("@TCP_LISTENER_PORT", &network.tcp_listener_port.to_string());
 ```
 
-2. Generate /tmp/ubuntu-cloudinit.img,it contain MAC and IP addresses:
+### 2. Generate /tmp/ubuntu-cloudinit.img,it contain MAC and IP addresses:
 ```
 ./scripts/create-cloud-init.sh
 
@@ -33,11 +35,11 @@ We can find id0 in test_data/cloud-init/ubuntu/network-config.
 There are also some other ids with different mac and ip addresses.
 ```
 
-3. Copy a new disk image:
+### 3. Copy a new disk image:
 ```
 cp /root/workloads/focal-server-cloudimg-arm64-custom-20210929-0.raw /root/ch_files/osdisk.img
 ```
-4. Run vm with ubuntu-cloudinit.img and tap:
+### 4. Run vm with ubuntu-cloudinit.img and tap:
 ```
 target/aarch64-unknown-linux-gnu/release/cloud-hypervisor \
         --api-socket /tmp/ch0 \
@@ -54,15 +56,31 @@ target/aarch64-unknown-linux-gnu/release/cloud-hypervisor \
 
 Cloud-init detects the VM's mac address "12:34:56:78:90:ab" and sets the id0's ip address "192.168.2.2" to VM.
 ```
-5. Run "nc -l 8001" on host.
+### 5. Run "nc -l 8001" on host.
 ```
 The relevant code is in test_infra/src/lib.rs:
 GuestNetworkConfig
   wait_vm_boot
-    TcpListener::bind(listen_addr.as_str()).map_err(WaitForBootError::Listen)?;
-
-We can find "192.168.2.1" and "aa:16:ea:a7:03:93" after call ifconfig on host.
+    let listener = TcpListener::bind(listen_addr.as_str()).map_err(WaitForBootError::Listen)?;
+    let num_events = match epoll::wait(epoll_fd, timeout * 1000_i32, &mut events[..])
+    listener.accept()
 ```
-6. After receive "booted",I can connect the VM by `ssh cloud@192.168.2.2`.
+### 6. After receive "booted",I can connect the VM by `ssh cloud@192.168.2.2`.
+The cloud hypervisor automatically creates vmtap0 with IP "192.168.2.1" and MAC: "aa:16:ea:a7:03:93" on the host.
 
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274` and `https://cloudinit.readthedocs.io/en/latest/`
+
+### 7. Connect to internet
+```
+On VM:
+sudo ip link set etp0s4 down
+sudo ip addr del 192.168.2.2 dev enp0s4
+
+On host:
+brctl addbr virbr0
+brctl addif virbr0 en0 vmtap0      
+
+On VM:
+sudo dhclient 
+```
+Now you can browse the Internet.
