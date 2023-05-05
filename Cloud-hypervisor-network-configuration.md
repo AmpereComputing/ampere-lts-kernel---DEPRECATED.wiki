@@ -4,6 +4,32 @@ We can follow  [macvtap-bridge](https://github.com/cloud-hypervisor/cloud-hyperv
 To make '3<>/dev/tapX' work, we cannot run cloud hypervisor as sudo.
 
 If the VM can't browse internet,please try `dhclient` in VM.
+```
++-----------------------------------------------------------------------------------------+                        
+|                                                                                         |                                       
+|         +--------------------------+                                                    |                        
+|         |                          |                                                    |                        
+|         |            VM            |                                                    |                        
+|         |                          |                                                    |                        
+|         |      +------------+      |                                                    |                        
+|         |      |   eth0     |      |                                                    |                        
+|         |      | 10.10.0.10 |      |                                                    |                        
+|         +------+------------+------+                                                    |                        
+|                     |                        +------------------+                       |                        
+|                     |                        |                  |                       |                        
+|                     |                        |                  |                       |                        
+|                     |                        |                  |                       |                        
+|                     +----------------------- |      macvtap0    |                       |                        
+|                                              |                  |                       |                        
+|                                              |                  |                       |                        
+|                                              +------------------+                       |                        
+|                                                       |                                 |                        
+|               Host                                    |                                 |                        
+|                                                       |                   +-------------+                        
+|                                                       +-------Link------- |    NIC      |                        
+|                                                                           |10.10.0.9    |                        
++---------------------------------------------------------------------------+-------------+                       
+```
 
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084`.
 
@@ -78,6 +104,32 @@ vmtap0: flags=67<UP,BROADCAST,RUNNING>  mtu 1500
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 16  bytes 1152 (1.1 KB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+```
+```
++-----------------------------------------------------------------------------------------+                        
+|                                                                                         |                                         
+|         +--------------------------+                                                    |                        
+|         |                          |                                                    |                        
+|         |            VM            |                                                    |                        
+|         |                          |                                                    |                        
+|         |      +------------+      |                                                    |                        
+|         |      |   eth0     |      |                                                    |                        
+|         |      | 192.168.2.2|      |                                                    |                        
+|         +------+-----|------+------+                                                    |                        
+|                      |                                                                  |                        
+|                      |        +--------------+        +-------------+                   |                        
+|                      |        |              |        |             |                   |                        
+|                      |        |              |        |             |                   |                        
+|                      +--------|    vmtap     |--------|   bridge    |                   |                        
+|                               |192.168.2.1   |        |             |                   |                        
+|                               +--------------+        +-------------+                   |                        
+|                                                              |                          |                        
+|                                                              |                          |                        
+|               Host                                           |                          |                        
+|                                                              |            +-------------+                        
+|                                                              +------------|    NIC      |                        
+|                                                                           | 10.10.0.9   |                        
++---------------------------------------------------------------------------+-------------+                        
 ```
 
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274` and `https://cloudinit.readthedocs.io/en/latest/`
