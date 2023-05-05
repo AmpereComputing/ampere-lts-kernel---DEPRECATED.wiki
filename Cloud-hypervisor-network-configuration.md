@@ -66,7 +66,19 @@ GuestNetworkConfig
     listener.accept()
 ```
 ### 6. After receive "booted",I can connect the VM by `ssh cloud@192.168.2.2`.
-The cloud hypervisor automatically creates vmtap0 with IP "192.168.2.1" and MAC: "aa:16:ea:a7:03:93" on the host.
+```
+On host:
+ifconfig
+
+vmtap0: flags=67<UP,BROADCAST,RUNNING>  mtu 1500
+        inet 192.168.2.1  netmask 255.255.255.0  broadcast 192.168.2.255
+        inet6 fe80::ec51:5ff:fe08:494f  prefixlen 64  scopeid 0x20<link>
+        ether aa:16:ea:a7:03:93  txqueuelen 1000  (Ethernet)
+        RX packets 8  bytes 534 (534.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 16  bytes 1152 (1.1 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+```
 
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274` and `https://cloudinit.readthedocs.io/en/latest/`
 
