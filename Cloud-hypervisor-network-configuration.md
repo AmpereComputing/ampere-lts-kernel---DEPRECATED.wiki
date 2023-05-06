@@ -5,6 +5,18 @@ To make '3<>/dev/tapX' work, we cannot run cloud hypervisor as sudo.
 
 If the VM can't browse internet,please try `dhclient` in VM.
 ```
+On host:
+
+ifconfig
+macvtap0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet6 fe80::c067:4fff:fe53:29cb  prefixlen 64  scopeid 0x20<link>                                                                
+        ether c2:67:4f:53:29:cb  txqueuelen 500  (Ethernet)         
+        RX packets 30344  bytes 2616872 (2.6 MB)              
+        RX errors 0  dropped 0  overruns 0  frame 0                
+        TX packets 126  bytes 11911 (11.9 KB)                                                                                            
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+```
+```
 +-----------------------------------------------------------------------------------------+
 |                                                                                         |
 |                                                                                         |
@@ -108,6 +120,14 @@ vmtap0: flags=67<UP,BROADCAST,RUNNING>  mtu 1500
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 16  bytes 1152 (1.1 KB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+On VM:
+
+ip addr
+enp0s4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 12:34:56:78:90:ab brd ff:ff:ff:ff:ff:ff
+    inet 192.168.2.2/24 brd 192.168.2.255 scope global enp0s4
+       valid_lft forever preferred_lft forever
 ```
 ```
 +-------------------------------------------------------------------------------------------------------------------+ 
