@@ -50,7 +50,8 @@ macvtap0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084`.
 
 # tap
-When I research integration test case,I find a way to configure a IP address with cloud-init for VM.
+We can follow the CH integration test as example to setup VM network using TAP backend.
+The integration test uses customized ubuntu cloudinit image. The image contains network configuration.
 
 ### 1. modify test_data/cloud-init/ubuntu/user-data
 ```
