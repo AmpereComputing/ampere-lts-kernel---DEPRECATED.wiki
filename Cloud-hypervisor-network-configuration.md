@@ -49,7 +49,7 @@ macvtap0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
 
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5084`.
 
-# vmtap
+# tap
 When I research integration test case,I find a way to configure a IP address with cloud-init for VM.
 
 ### 1. modify test_data/cloud-init/ubuntu/user-data
