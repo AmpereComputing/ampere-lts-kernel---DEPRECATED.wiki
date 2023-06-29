@@ -110,3 +110,16 @@ Solution：
 lsof nvme
 kill pid or exit the folder
 ```
+
+More info:
+
+Issue:
+
+[aarch64: Booting with NVMe vfio-user device fails](https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5426)
+
+Patch
+
+[vfio_user: Fix the issue of 'Too many open files' when start VM with spdk](https://github.com/cloud-hypervisor/cloud-hypervisor/pull/5545)
+
+[protocol: Remove hardcoded page size](https://github.com/rust-vmm/vfio-user/pull/15)
+
