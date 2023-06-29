@@ -90,3 +90,23 @@ cloud-hypervisor: 1.646859s: <vcpu0> WARN:devices/src/legacy/uart_pl011.rs:358 -
 [    1.346972] systemd[1]: Detected architecture arm64.
 ```
 
+## How to verify vfio_user
+```
+ls /dev/nvme0n1
+mkdir nvme
+mount /dev/nvme0n1 nvme
+cd nvme
+echo "hello world" > test.txt
+cat test.txt
+cd ..
+umount nvme
+```
+Some error:
+```
+umount: /home/cloud/nvme: target is busy.
+```
+Solution：
+```
+lsof nvme
+kill pid or exit the folder
+```
