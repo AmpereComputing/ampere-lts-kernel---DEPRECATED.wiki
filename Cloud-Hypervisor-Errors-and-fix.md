@@ -8,18 +8,12 @@ thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(
 Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
 ```
 
-## VM netowrk还没有调通,参考
+## VM netowrk,参考
 ```
 https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md
 ```
-在启动vm时使用--net "tap=virbr,mac=52:54:00:12:34:56",
-```
-Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(OpenTap(TapOpen(ConfigureTap(Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" }))))))
-```
-使用--net fd=3,mac=$mac 3<>$"$tapdevice"
-```
-Error booting VM: VmBoot(DeviceManager(CreateVirtioNet(TapError(IoctlError(2147767506, Os { code: 25, kind: Uncategorized, message: "Inappropriate ioctl for device" })))))
-```
+
+
 以下方法仅能在x86平台上验证pass,命令./ch-remote --api-socket=/tmp/ch-socket3 add-net tap=chtap1无法在arm VM上生成ens5.
 另外,之前的命令中有一条brctl stp br0 on,导致交换机的端口直接关闭,任何设备接入该端口都没有网络连接,慎用.
 ```
