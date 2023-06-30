@@ -156,19 +156,8 @@ BTW,qemu vfio works fine with 64KB pages
 ## [Emulated NVMe controller via vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio-user.md)
 CH discussion:[Failed to start VM when using feature of vfio-user on aarch64 platform.](https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5289)
 
-```
- --user-device socket=/tmp/vfio-user.sock
-cloud-hypervisor: 97.668894ms: <vmm> WARN:vfio_user/src/lib.rs:627 -- Ignoring unsupported vfio region capability (id = '2')
-thread 'vmm' panicked at 'not implemented', pci/src/vfio.rs:641:21
-
-./scripts/rpc.py nvmf_subsystem_add_listener nqn.2019-07.io.spdk:cnode -t VFIOUSER -a /tmp/nvme-vfio-user/ -s 0
-[2023-02-08 02:33:57.142873] vfio_user.c:4409:nvmf_vfio_user_listen: *ERROR*: /tmp/nvme-vfio-user/: error to mmap file /tmp/nvme-vfio-user//bar0: Invalid argument.
-[2023-02-08 02:33:57.142990] nvmf.c: 676:spdk_nvmf_tgt_listen_ext: *ERROR*: Unable to listen on address '/tmp/nvme-vfio-user/'
-
- --user-device socket=/tmp/nvme-vfio-user/cntrl
-Error booting VM: VmBoot(DeviceManager(VfioUserCreateClient(Connect(Os { code: 2, kind: NotFound, message: "No such file or directory" }))))
-cntrl不存在,不知道如何获取
-```
+More info:
+[Cloud-hypervisor-vfio-user](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-vfio-user)
 
 ## [Using virtio-fs as as a root filesystem](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/virtiofs-root.md)
 ```
