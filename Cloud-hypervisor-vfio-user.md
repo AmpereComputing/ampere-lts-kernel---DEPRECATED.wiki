@@ -139,3 +139,27 @@ Start VM fail:
 Error booting VM: VmBoot(DeviceManager(VfioUserCreateClient(StreamRead(Error { kind: UnexpectedEof, message: "failed to fill whole buffer" }))))
 ```
 Solution:`https://github.com/rust-vmm/vfio-user/pull/15`
+
+## 512 fds for vfio-user
+Relative code
+
+Get irq info in CloudHypervisor:
+```
+pci/src/vfio.rs
+parse_capabilities
+  if let Some(irq_info) = self.vfio_wrapper.get_irq_info(VFIO_PCI_MSIX_IRQ_INDEX)			irq_info.count是512
+  {
+    let msix_cap = self.parse_msix_capabilities(cap_next);
+	self.initialize_msix(msix_cap, cap_next as u32, bdf, None);
+  }
+```
+Send irq info in spdk,the count is 512:
+```
+libvfio-user/lib/irq.c
+handle_device_get_irq_info
+    out_info = msg->out.iov.iov_base;
+    out_info->argsz = sizeof(*out_info);
+    out_info->flags = VFIO_IRQ_INFO_EVENTFD;
+    out_info->index = in_info->index;
+    out_info->count = vfu_ctx->irq_count[in_info->index];
+```
