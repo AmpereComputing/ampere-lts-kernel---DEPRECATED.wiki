@@ -138,7 +138,14 @@ Start VM fail:
 [2023-06-30 14:26:08.000103] vfio_user.c:3091:vfio_user_log: *ERROR*: /var/run: failed to recv version: Invalid argument
 Error booting VM: VmBoot(DeviceManager(VfioUserCreateClient(StreamRead(Error { kind: UnexpectedEof, message: "failed to fill whole buffer" }))))
 ```
-Solution:`https://github.com/rust-vmm/vfio-user/pull/15`
+Solution:
+```
+https://github.com/rust-vmm/vfio-user/pull/15
+
+Cargo.lock
+-source = "git+https://github.com/rust-vmm/vfio-user?branch=main#eef6bec4d421f08ed1688fe67c5ea33aabbf5069"
++source = "git+https://github.com/rust-vmm/vfio-user?branch=main#08a42bfc1539ab1315590c9c64b2c417c6d21270"
+```
 
 ## 512 fds for vfio-user
 Relative code
