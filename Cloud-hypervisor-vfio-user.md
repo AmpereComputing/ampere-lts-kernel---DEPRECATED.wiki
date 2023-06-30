@@ -123,3 +123,19 @@ Patch
 
 [protocol: Remove hardcoded page size](https://github.com/rust-vmm/vfio-user/pull/15)
 
+## CONFIG_ARM64_64K_PAGES=y
+Setup spdk fail:
+```
+sudo ./scripts/rpc.py nvmf_subsystem_add_listener nqn.2019-07.io.spdk:cnode -t VFIOUSER -a /var/run -s 0
+[2023-06-30 14:15:05.548885] vfio_user.c:4454:nvmf_vfio_user_listen: *ERROR*: /var/run: error to mmap file /var/run/bar0: Invalid argument.
+[2023-06-30 14:15:05.548966] nvmf.c: 685:spdk_nvmf_tgt_listen_ext: *ERROR*: Unable to listen on address '/var/run'
+```
+Solution:`https://review.spdk.io/gerrit/c/spdk/spdk/+/18627`
+
+Start VM fail:
+```
+[2023-06-30 14:26:08.000027] vfio_user.c:3091:vfio_user_log: *ERROR*: /var/run: refusing client page size of 4096
+[2023-06-30 14:26:08.000103] vfio_user.c:3091:vfio_user_log: *ERROR*: /var/run: failed to recv version: Invalid argument
+Error booting VM: VmBoot(DeviceManager(VfioUserCreateClient(StreamRead(Error { kind: UnexpectedEof, message: "failed to fill whole buffer" }))))
+```
+Solution:`https://github.com/rust-vmm/vfio-user/pull/15`
