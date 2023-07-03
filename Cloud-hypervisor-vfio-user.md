@@ -2,7 +2,9 @@ Ref:[vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/d
 
 When testing CH vfio-user using the spdk virtual NVMe controller (nvmf/vfio-user) (https://github.com/nutanix/libvfio-user/blob/master/docs/spdk.md)， we met two issues:
 * CH failed to initialize NVME device, since CH exceeds process file descriptors limits: https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5426. Solution:`ulimit -n 2048`.
-* CH failed to initialize NVME device, when host OS sets CONFIG_ARM64_64K_PAGES=y. To fix, two patches are required: 1) SPDK: https://review.spdk.io/gerrit/c/spdk/spdk/+/18627 (under review) 2) CH: https://github.com/rust-vmm/vfio-user/pull/15 (merged)
+* CH failed to initialize NVME device, when host OS sets CONFIG_ARM64_64K_PAGES=y. To fix, two patches are required:
+  1. SPDK: https://review.spdk.io/gerrit/c/spdk/spdk/+/18627 (under review)
+  2. CH: https://github.com/rust-vmm/vfio-user/pull/15 (merged)
 
 ## Background
 Why CH try to open 512 file descriptors for vfio-user nvme device? 
