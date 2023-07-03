@@ -1,5 +1,16 @@
 Ref:[vfio-user](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vfio-user.md)
 
+When testing CH vfio-user using the spdk virtual NVMe controller (nvmf/vfio-user) (https://github.com/nutanix/libvfio-user/blob/master/docs/spdk.md)， we met two issues:
+* CH failed to initialize NVME device, since CH exceeds process file descriptors limits: https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5426. Solution:`ulimit -n 2048`.
+* CH failed to initialize NVME device, when host OS sets CONFIG_ARM64_64K_PAGES=y. To fix, two patches are required: 1) SPDK: https://review.spdk.io/gerrit/c/spdk/spdk/+/18627 (under review) 2) CH: https://github.com/rust-vmm/vfio-user/pull/15 (merged)
+
+## Background
+Why CH try to open 512 file descriptors for vfio-user nvme device? 
+refer to: https://github.com/spdk/spdk/commit/a9ff16810793db8ebf235966770a50825bbec6a1.
+CH try to create an eventfd for each NVME msix irq. SPDK sets NVME_IRQ_MSIX_NUM to 512 (0x1000/8)
+
+We proposed a PR to set ulimit in CH code (https://github.com/cloud-hypervisor/cloud-hypervisor/pull/5545), it was rejected. CH prefers to set ulimit in shell before start CH.
+
 ## Setup spdk,Error:
 ```
 EAL: No free 2048 kB hugepages reported on node 1
