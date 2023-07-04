@@ -106,7 +106,7 @@ Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10
 thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }', test_infra/src/lib.rs:1232:18
 ```
 See [Performance-Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics#1)
-## uart error
+## tty config
 启动vm命令:
 ```
 sudo ./target/release/cloud-hypervisor \
