@@ -131,18 +131,16 @@ or
 [    0.003070] printk: bootconsole [pl11] disabled
 cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:358 -- [Debug I/O port: Kernel code: 0x41] 0.695055 seconds
 ```
-通过kill进程的方式停止vm,可以打印以下错误:
+此时VM仍在正常工作，只是console里不打印了。
+
+通过ssh可以登录VM。
+
+以下是几种不同配置的不同效果：
 ```
-VMM thread exited with error: Error shutting down VMM: SetTerminalCanon(Error(5))
-thread 'main' panicked at 'called `Result::unwrap()` on an `Err` value: Error(5)', src/main.rs:594:50
+--kernel Image --cmdline "console=ttyAMA0" --serial tty --console off  只能通过ssh登录，在ssh中echo 111 > /dev/ttyAMA0，VM显示111
+--kernel Image --cmdline "console=ttyAMA0" --serial pty --console off  只能通过ssh登录，在ssh中echo 111 > /dev/ttyAMA0，VM中没有反应
+--kernel CLOUDHV_EFI.fd --serial tty --console off                     有开机log，有Press ESCAPE for boot options，有login prompt
+--kernel Image --cmdline "console=hvc0"                                有开机log，有login prompt
+--kernel Image --cmdline "console=ttyAMA0"                             无开机log，有login prompt
 ```
-相关代码如下:
-```
- 589     // SAFETY: trivially safe
- 590     let on_tty = unsafe { libc::isatty(libc::STDIN_FILENO) } != 0;
- 591     if on_tty {
- 592         // Don't forget to set the terminal in canonical mode
- 593         // before to exit.
- 594         std::io::stdin().lock().set_canon_mode().unwrap();
- 595     }
-```
+如果不指定--console，其默认值为tty
