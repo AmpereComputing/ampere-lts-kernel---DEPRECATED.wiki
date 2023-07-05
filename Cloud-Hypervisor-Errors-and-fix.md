@@ -111,3 +111,21 @@ cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:35
 --kernel Image --cmdline "console=ttyAMA0"                             无开机log，有login prompt
 ```
 如果不指定--console，其默认值为tty
+
+## OVS_DPDK
+The following command blocks on ubuntu20.04
+```
+ovs-vsctl set Open_vSwitch . other_config:dpdk-init=true
+```
+Log in /var/log/openvswitch/ovs-vswitchd.log:
+```
+2023-04-23T02:20:26.062Z|00086|dpdk(ovs-vswitchd)|INFO|EAL ARGS: ovs-vswitchd --socket-mem 1024,1024,1024,1024,1024,1024,1024,1024 --socket-limit 1024,1024,1024,1024,1024,1024,1024,1024 -l 0.
+2023-04-23T02:20:26.068Z|00089|dpdk(ovs-vswitchd)|ERR|EAL: invalid parameters for --socket-mem
+2023-04-23T02:20:26.068Z|00090|dpdk(ovs-vswitchd)|ERR|EAL: Invalid 'command line' arguments.
+2023-04-23T02:20:26.068Z|00091|dpdk(ovs-vswitchd)|EMER|Unable to initialize DPDK: Invalid argument
+```
+There are two solutions:
+```
+1.Modify ANC mode from Quadrant to Monolithic in BIOS of Ampera Altra,it reduces the number of NUMA.
+2.run 'ovs-vsctl set Open_vSwitch' on ubuntu22.04,it has new version of openvswitch.
+```
