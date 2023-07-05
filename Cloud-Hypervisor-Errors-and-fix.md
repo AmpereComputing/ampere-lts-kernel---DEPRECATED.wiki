@@ -104,11 +104,15 @@ cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:35
 
 以下是几种不同配置的不同效果：
 ```
---kernel Image --cmdline "console=ttyAMA0" --serial tty --console off  只能通过ssh登录，在ssh中echo 111 > /dev/ttyAMA0，VM显示111
---kernel Image --cmdline "console=ttyAMA0" --serial pty --console off  只能通过ssh登录，在ssh中echo 111 > /dev/ttyAMA0，VM中没有反应
---kernel CLOUDHV_EFI.fd --serial tty --console off                     有开机log，有Press ESCAPE for boot options，有login prompt
---kernel Image --cmdline "console=hvc0"                                有开机log，有login prompt
---kernel Image --cmdline "console=ttyAMA0"                             无开机log，有login prompt
+--kernel Image --cmdline "console=ttyAMA0" --serial tty --console off  kernel加载ttyAMA0的驱动，可以打印出完整的开机log和login prompt
+--kernel Image --serial tty --console off                              未指定tty，只能通过ssh登录，在ssh中echo test > /dev/ttyAMA0，VM中显示test
+--kernel Image --cmdline "console=hvc0"                                默认配置是--console tty,kernel 加载hvc0的驱动，该配置有开机log，有login prompt
+--kernel Image                                                         不显示开机log，但显示login prompt，在ssh中echo test > /dev/hvc0，VM中显示test
+
+--kernel CLOUDHV_EFI.fd --serial tty --console off                     此时--cmdline无效,使用disk里的/boot/grub/grub.cfg里的配置，有3秒kernel开机log，
+                                                                       但没有ubuntu log，有Press ESCAPE for boot options，有login prompt，
+                                                                       如果需要ubuntu log，可以手动在grub.cfg里增加console=ttyAMA0
+--kernel CLOUDHV_EFI.fd --serial off --console off                     没有任何log，没有login prompt
 ```
 如果不指定--console，其默认值为tty
 
