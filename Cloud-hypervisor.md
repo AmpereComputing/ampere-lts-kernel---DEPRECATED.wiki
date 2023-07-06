@@ -112,10 +112,16 @@ Rebuild CLOUDHV_EFI.fd.
 I have created a issue:https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202
 
 # Debug
+Cloud-hypervisor debug
 ```
 rust-gdb --args ./target/aarch64-unknown-linux-gnu/debug/cloud-hypervisor --cpus boot=2 --memory "size=512M" --kernel "/root/workloads/CLOUDHV_EFI.fd" \
         --cmdline "root=/dev/vda1 console=hvc0 rw systemd.journald.forward_to_console=1" \
         --disk "path=/tmp/osdisk.img" --disk "path=/tmp/cloudinit" --api-socket "/tmp/cloud-hypervisor.sock" --serial tty --console off -v -v
+```
+Integration debug
+```
+export BUILD_TARGET=aarch64-unknown-linux-gnu
+rust-gdb --args target/aarch64-unknown-linux-gnu/debug/deps/integration-ff955109ef0d1525 -- --test-filter test_virtio_iommu
 ```
 
 # Network configuration
