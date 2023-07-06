@@ -111,6 +111,13 @@ Rebuild CLOUDHV_EFI.fd.
 ```
 I have created a issue:https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202
 
+# Debug
+```
+rust-gdb --args ./target/aarch64-unknown-linux-gnu/debug/cloud-hypervisor --cpus boot=2 --memory "size=512M" --kernel "/root/workloads/CLOUDHV_EFI.fd" \
+        --cmdline "root=/dev/vda1 console=hvc0 rw systemd.journald.forward_to_console=1" \
+        --disk "path=/tmp/osdisk.img" --disk "path=/tmp/cloudinit" --api-socket "/tmp/cloud-hypervisor.sock" --serial tty --console off -v -v
+```
+
 # Network configuration
 Please check [Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
 
