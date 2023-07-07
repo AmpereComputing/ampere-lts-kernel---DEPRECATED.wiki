@@ -171,3 +171,23 @@ Solution:
 ```
 --memory size=0,hotplug_method=virtio-mem --memory-zone id=mem0,size=1G,hotplug_size=1G
 ```
+
+## docker
+After docker rmi imageID, the disk is still occupied. If docker build is called again, the old image will be used directly
+
+Solution:
+```
+docker system prune
+```
+
+## dpdk
+```
+apt install openvswitch-switch-dpdk
+
+ovs-vswitchd --version
+ovs-vswitchd (Open vSwitch) 2.9.0
+```
+If there isn't DPDK,config it:
+```
+update-alternatives --set ovs-vswitchd /usr/lib/openvswitch-switch-dpdk/ovs-vswitchd-dpdk
+```
