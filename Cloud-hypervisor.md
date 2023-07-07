@@ -123,6 +123,10 @@ Integration debug
 export BUILD_TARGET=aarch64-unknown-linux-gnu
 rust-gdb --args target/aarch64-unknown-linux-gnu/debug/deps/integration-ff955109ef0d1525 -- --test-filter test_virtio_iommu
 ```
+By default the Rust test harness hides output from test execution to keep results readable. Test output can be recovered (e.g., for debugging) by passing --nocapture to the test binaries:
+```
+cargo test -- --nocapture
+```
 
 # Network configuration
 Please check [Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
