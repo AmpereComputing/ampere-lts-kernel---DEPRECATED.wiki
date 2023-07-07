@@ -142,4 +142,4 @@ Details:[Features-and-functionality](https://github.com/AmpereComputing/ampere-l
 
 
 # Errors and fix
-Details:[Errors-and-fix](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Errors-and-fix)
+Details:[Errors-and-fix](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Errors-and-Fixes)
