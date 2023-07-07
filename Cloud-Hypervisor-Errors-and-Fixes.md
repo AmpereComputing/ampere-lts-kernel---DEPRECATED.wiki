@@ -1,23 +1,23 @@
-## virtualbox已经启动,此时再启动vm,此处提示设备忙
+## The virtualbox has been started, and then start the vm at this time, here it prompts that the device is busy
 ```
 thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
 ```
 
-## 启动vm里的--disk所指定的文件不存在时报错:
+## An error is reported when the file specified by --disk in the startup vm does not exist:
 ```
 Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
 ```
 
-## VM netowrk,参考
+## VM netowrk,reference:
 [Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
 
-brctl stp br0 on,导致交换机的端口直接关闭,任何设备接入该端口都没有网络连接,慎用.
+`brctl stp br0 on`，This operation causes the port of the switch to be closed directly, and any device connected to this port has no network connection, so use with caution.
 
-## Proxy配置
+## Proxy config
 ```
 [7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
 ```
-config.json 配置代理要用host的IP,而不是127.0.0.1
+config.json,Configure the proxy to use the IP of the host instead of 127.0.0.1
 
 /root/.docker/config.json
 ```
@@ -34,37 +34,33 @@ config.json 配置代理要用host的IP,而不是127.0.0.1
  }
 ```
 
-## 重启网卡
+## Restart network
 ```
 ifconfig eno2 0
+ifconfig eno2 up
+dhclient eno2
 ``` 
-会把eno2关闭,下次再打开,输入ifconfig eno2 up但此时没有获取IP,需要再执行dhclient eno2
 
-## wget不支持socks5代理
+## wget does not support socks5 proxy
 ```
 wget --quiet
 ``` 
-该命令除了不打印下载过程,连报错也不打印,把quiet删了后才打印出error:
+It does not print the download process and the error report,unless the quite option is removed:
 ```
 Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
 ```
-
-## wget配置http代理
-```
-Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
-```
-把/root/.docker/config.json里的socks5://10.0.0.41:4781换成 http://10.0.0.41:4780 就好了
+Just replace socks5://10.0.0.41:4781 in /root/.docker/config.json with http://10.0.0.41:4780
 
 ## MSHV
 ```
 cargo build --no-default-features --features kvm,mshv --all --release --target aarch64-unknown-linux-gnu
 use of undeclared crate or module `mshv`
 ```
-mshv是微软贡献 Linux 内核代码，可运行多个 Windows
+mshv is Microsoft's contribution to the Linux kernel code, which can run multiple Windows
 
-mshv: 增加对检测嵌套的 hypervisor 的支持
+mshv: Added support for detecting nested hypervisors
 
-hv, mshv : 改变嵌套 root 分区的中断向量
+hv, mshv : Change the interrupt vector of the nested root partition
 
 ## boot_time
 ```
@@ -74,7 +70,7 @@ thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os 
 ```
 See [Performance-Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics#1)
 ## tty config
-启动vm命令:
+Start VM:
 ```
 sudo ./target/release/cloud-hypervisor \
           --kernel ../linux-cloud-hypervisor/arch/arm64/boot/Image  \
@@ -87,7 +83,7 @@ sudo ./target/release/cloud-hypervisor \
           --serial tty \
           --console off
 ```
-vm启动几秒就卡住
+The vm stuck after booting
 ```
 [    1.200267] EXT4-fs (vda1): re-mounted. Opts: (null). Quota mode: disabled.
 [    1.888490] squashfs: SQUASHFS error: Xattrs in filesystem, these will be ignored
@@ -98,11 +94,11 @@ or
 [    0.003070] printk: bootconsole [pl11] disabled
 cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:358 -- [Debug I/O port: Kernel code: 0x41] 0.695055 seconds
 ```
-此时VM仍在正常工作，只是console里不打印了。
+The VM works normally, but the console does not print.
 
-通过ssh可以登录VM。
+We can log in to the VM through ssh.
 
-以下是几种不同配置的不同效果：
+The following are the different effects of several different configurations:
 ```
 --kernel Image --cmdline "console=ttyAMA0" --serial tty --console off  kernel加载ttyAMA0的驱动，可以打印出完整的开机log和login prompt
 --kernel Image --serial tty --console off                              未指定tty，只能通过ssh登录，在ssh中echo test > /dev/ttyAMA0，VM中显示test
@@ -114,7 +110,7 @@ cloud-hypervisor: 698.505152ms: <vcpu2> WARN:devices/src/legacy/uart_pl011.rs:35
                                                                        如果需要ubuntu log，可以手动在grub.cfg里增加console=ttyAMA0
 --kernel CLOUDHV_EFI.fd --serial off --console off                     没有任何log，没有login prompt
 ```
-如果不指定--console，其默认值为tty
+If --console is not specified, its default value is tty
 
 ## OVS_DPDK
 The following command blocks on ubuntu20.04
