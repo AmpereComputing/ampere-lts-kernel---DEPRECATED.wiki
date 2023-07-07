@@ -147,4 +147,27 @@ Solution:
 Modify CONFIG_NR_CPUS in kernel's config file.
 ```
 
+## GLIBC
+```
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by ./cloud-hypervisor)
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by ./cloud-hypervisor)
+./cloud-hypervisor: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by ./cloud-hypervisor)
+```
+Solution:
+```
+sudo vi /etc/apt/sources.list
+deb http://th.archive.ubuntu.com/ubuntu jammy main
+sudo apt update
+sudo apt install libc6
+```
 
+## Memory
+--memory size=0 --memory-zone id=mem0,size=1G,hotplug_size=1G
+```
+cloud-hypervisor: 4.763259ms: <vmm> ERROR:vmm/src/memory_manager.rs:741 -- Invalid to set ACPI hotplug method for memory zones
+Error booting VM: VmBoot(MemoryManager(InvalidHotplugMethodWithMemoryZones))
+```
+Solution:
+```
+--memory size=0,hotplug_method=virtio-mem --memory-zone id=mem0,size=1G,hotplug_size=1G
+```
