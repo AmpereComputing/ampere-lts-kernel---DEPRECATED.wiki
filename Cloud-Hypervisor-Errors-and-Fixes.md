@@ -1,74 +1,3 @@
-## The virtualbox has been started, and then start the vm at this time, here it prompts that the device is busy
-```
-thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
-```
-
-## An error is reported when the file specified by --disk in the startup vm does not exist:
-```
-Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
-```
-
-## VM netowrk,reference:
-[Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
-
-`brctl stp br0 on`，This operation causes the port of the switch to be closed directly, and any device connected to this port has no network connection, so use with caution.
-
-## Proxy config
-```
-[7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
-```
-config.json,Configure the proxy to use the IP of the host instead of 127.0.0.1
-
-/root/.docker/config.json
-```
- {
-  "proxies":
-  {
-    "default":
-    {
-      "httpProxy": "socks5://10.0.0.41:4781",
-      "httpsProxy": "socks5://10.0.0.41:4781",
-      "noProxy": "*.test.example.com,.example2.com,127.0.0.0/8"
-    }
-  }
- }
-```
-
-## Restart network
-```
-ifconfig eno2 0
-ifconfig eno2 up
-dhclient eno2
-``` 
-
-## wget does not support socks5 proxy
-```
-wget --quiet
-``` 
-It does not print the download process and the error report,unless the quite option is removed:
-```
-Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
-```
-Just replace socks5://10.0.0.41:4781 in /root/.docker/config.json with http://10.0.0.41:4780
-
-## MSHV
-```
-cargo build --no-default-features --features kvm,mshv --all --release --target aarch64-unknown-linux-gnu
-use of undeclared crate or module `mshv`
-```
-mshv is Microsoft's contribution to the Linux kernel code, which can run multiple Windows
-
-mshv: Added support for detecting nested hypervisors
-
-hv, mshv : Change the interrupt vector of the nested root partition
-
-## boot_time
-```
-Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
-
-thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }', test_infra/src/lib.rs:1232:18
-```
-See [Performance-Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics#1)
 ## tty config
 Start VM:
 ```
@@ -146,6 +75,79 @@ Solution:
 ```
 Modify CONFIG_NR_CPUS in kernel's config file.
 ```
+
+## The virtualbox has been started, and then start the vm at this time, here it prompts that the device is busy
+```
+thread 'vmm' panicked at 'called `Result::unwrap()` on an `Err` value: VmCreate(Device or resource busy (os error 16))', vmm/src/vm.rs:863:41
+```
+
+## An error is reported when the file specified by --disk in the startup vm does not exist:
+```
+Error booting VM: VmBoot(DeviceManager(Disk(Os { code: 2, kind: NotFound, message: "No such file or directory" })))
+```
+
+## VM netowrk,reference:
+[Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
+
+`brctl stp br0 on`，This operation causes the port of the switch to be closed directly, and any device connected to this port has no network connection, so use with caution.
+
+## Proxy config
+```
+[7] Couldn't connect to server (Failed to connect to 127.0.0.1 port 4781 after 0 ms: Connection refused); class=Net (12)
+```
+config.json,Configure the proxy to use the IP of the host instead of 127.0.0.1
+
+/root/.docker/config.json
+```
+ {
+  "proxies":
+  {
+    "default":
+    {
+      "httpProxy": "socks5://10.0.0.41:4781",
+      "httpsProxy": "socks5://10.0.0.41:4781",
+      "noProxy": "*.test.example.com,.example2.com,127.0.0.0/8"
+    }
+  }
+ }
+```
+
+## Restart network
+```
+ifconfig eno2 0
+ifconfig eno2 up
+dhclient eno2
+``` 
+
+## wget does not support socks5 proxy
+```
+wget --quiet
+``` 
+It does not print the download process and the error report,unless the quite option is removed:
+```
+Error parsing proxy URL socks5://10.0.0.41:4781: Unsupported scheme 'socks5'.
+```
+Just replace socks5://10.0.0.41:4781 in /root/.docker/config.json with http://10.0.0.41:4780
+
+## MSHV
+```
+cargo build --no-default-features --features kvm,mshv --all --release --target aarch64-unknown-linux-gnu
+use of undeclared crate or module `mshv`
+```
+mshv is Microsoft's contribution to the Linux kernel code, which can run multiple Windows
+
+mshv: Added support for detecting nested hypervisors
+
+hv, mshv : Change the interrupt vector of the nested root partition
+
+## boot_time
+```
+Test 'boot_time_ms' running .. (control: test_timeout = 2s, test_iterations = 10, overrides: )
+
+thread '<unnamed>' panicked at 'called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }', test_infra/src/lib.rs:1232:18
+```
+See [Performance-Metrics](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-Hypervisor-Performance-Metrics#1)
+
 
 ## GLIBC
 ```
