@@ -17,3 +17,26 @@ Solution:
 wget https://rpmfind.net/linux/openmandriva/cooker/repository/aarch64/main/release/lib64sasl2-2.1.28-2-omv2390.aarch64.rpm
 rpm -i lib64sasl2-2.1.28-2-omv2390.aarch64.rpm
 ```
+
+Error:
+```
+--drive if=none,file=debian-sid-nocloud-arm64-daily.qcow2,format=qcow2,id=hd
++-drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd.
+
+[    0.646743] Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance.
+[    0.649363] CPU: 3 PID: 1 Comm: swapper/0 Not tainted 6.1.0-rc4-01340-g8bcf8bc8f52b #17
+[    0.650859] Hardware name: QEMU KVM Virtual Machine, BIOS unknown unknown
+[    0.652134] Call trace:
+[    0.652741]  dump_backtrace+0x11c/0x128
+[    0.653479]  show_stack+0x18/0x40
+[    0.654112]  dump_stack_lvl+0x68/0x84
+[    0.654810]  dump_stack+0x18/0x34
+[    0.655438]  panic+0x184/0x344
+[    0.656021]  kernel_init+0x128/0x130
+[    0.656704]  ret_from_fork+0x10/0x20
+[    0.657382] SMP: stopping secondary CPUs
+[    0.658181] Kernel Offset: disabled
+[    0.658847] CPU features: 0x00000,00070097,e6567ea7
+[    0.659761] Memory Limit: none
+[    1.800497] ---[ end Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance. ]---
+```
