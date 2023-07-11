@@ -23,6 +23,12 @@ Error:
 --drive if=none,file=debian-sid-nocloud-arm64-daily.qcow2,format=qcow2,id=hd
 +-drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd.
 
+[    0.557921] VFS: Mounted root (vfat filesystem) readonly on device 254:1.
+[    0.558915] devtmpfs: error mounting -2
+[    0.560725] Freeing unused kernel memory: 8192K
+[    0.600837] Run /sbin/init as init process                                                                                                                                      [    0.602014] Run /etc/init as init process
+[    0.603061] Run /bin/init as init process
+[    0.604074] Run /bin/sh as init process
 [    0.646743] Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance.
 [    0.649363] CPU: 3 PID: 1 Comm: swapper/0 Not tainted 6.1.0-rc4-01340-g8bcf8bc8f52b #17
 [    0.650859] Hardware name: QEMU KVM Virtual Machine, BIOS unknown unknown
