@@ -46,3 +46,24 @@ Error:
 [    0.659761] Memory Limit: none
 [    1.800497] ---[ end Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance. ]---
 ```
+
+
+```
+2023-07-12 11:21:40,859 avocado.virttest.utils_net ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Host does not support OpenVSwitch: Command         'systemctl restart openvswitch.service' failed.
+stdout: b''
+stderr: b'Failed to restart openvswitch.service: Unit openvswitch.service not found.\n'
+additional_info: None
+2023-07-12 11:21:40,859 avocado.virttest.utils_misc ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Fail to create qemu command:
+2023-07-12 11:21:40,859 avocado.virttest.utils_misc ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Original Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_vm.py", line 3310, in create
+    self.devices, self.spice_options = self.make_create_command()
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_vm.py", line 1688, in make_create_command
+    devs = devices.machine_by_params(params)
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_devices/qcontainer.py", line 1506, in machine_by_params
+    devices = machine_arm64_mmio(machine_params)
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_devices/qcontainer.py", line 1347, in machine_arm64_mmio
+    pflash_devices = pflash_handler("aavmf", machine_params)
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_devices/qcontainer.py", line 1083, in pflash_handler
+    raise exceptions.TestError("The firmware path is not exist."
+avocado.core.exceptions.TestError: The firmware path is not exist. Maybe you need to install related packages.
+```
