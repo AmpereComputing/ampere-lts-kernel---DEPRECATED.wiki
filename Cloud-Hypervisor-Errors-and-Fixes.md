@@ -193,3 +193,5 @@ If there isn't DPDK,config it:
 ```
 update-alternatives --set ovs-vswitchd /usr/lib/openvswitch-switch-dpdk/ovs-vswitchd-dpdk
 ```
+
+Service OpenVSwitch is probably not installed in system.
