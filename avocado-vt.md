@@ -80,5 +80,5 @@ A dependency job for openvswitch-switch.service failed. See 'journalctl -xe' for
 systemctl status openvswitch
 Unit openvswitch.service could not be found.
 
-
-/usr/bin/ld: cannot find -luuid: No such file or directory
+Error:`/usr/bin/ld: cannot find -luuid: No such file or directory`
+Solution:`ln -s /usr/lib64/libuuid.so.1.3.0 /usr/lib64/libuuid.so`
