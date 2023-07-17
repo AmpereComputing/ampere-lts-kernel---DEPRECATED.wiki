@@ -58,6 +58,7 @@ There are two solutions:
 1.Modify ANC mode from Quadrant to Monolithic in BIOS of Ampera Altra,it reduces the number of NUMA.
 2.run 'ovs-vsctl set Open_vSwitch' on ubuntu22.04,it has new version of openvswitch.
 ```
+ovs and dpdk versions:https://docs.openvswitch.org/en/latest/faq/releases/
 
 ## Soft lockup
 Start the VM with -cpu boot=160, max=160, and it gets stuck and reports soft lockup in all shells.
