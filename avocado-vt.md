@@ -46,7 +46,11 @@ Error:
 [    0.659761] Memory Limit: none
 [    1.800497] ---[ end Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance. ]---
 ```
-
+Solution:
+```
+1.Use /usr/share/qemu-efi-aarch64/QEMU_EFI.fd instead of current QEMU_EFI.fd.
+2.Delete -kernel Image -append "root=/dev/vda1 nokaslr console=ttyAMA0" in the command.
+```
 
 ```
 2023-07-12 11:21:40,859 avocado.virttest.utils_net ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Host does not support OpenVSwitch: Command         'systemctl restart openvswitch.service' failed.
