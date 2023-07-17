@@ -67,3 +67,11 @@ additional_info: None
     raise exceptions.TestError("The firmware path is not exist."
 avocado.core.exceptions.TestError: The firmware path is not exist. Maybe you need to install related packages.
 ```
+
+
+
+service openvswitch-switch restart
+A dependency job for openvswitch-switch.service failed. See 'journalctl -xe' for details.
+
+systemctl status openvswitch
+Unit openvswitch.service could not be found.
