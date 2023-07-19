@@ -18,10 +18,10 @@ wget https://rpmfind.net/linux/openmandriva/cooker/repository/aarch64/main/relea
 rpm -i lib64sasl2-2.1.28-2-omv2390.aarch64.rpm
 ```
 
-Error:
+When use a external kernel to start JeOS.27,it crash::
 ```
---drive if=none,file=debian-sid-nocloud-arm64-daily.qcow2,format=qcow2,id=hd
-+-drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd.
+-kernel Image -append 'root=/dev/vda1 nokaslr console=ttyAMA0'
+-drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd.
 
 [    0.557921] VFS: Mounted root (vfat filesystem) readonly on device 254:1.
 [    0.558915] devtmpfs: error mounting -2
@@ -48,10 +48,11 @@ Error:
 ```
 Solution:
 ```
-1.Use /usr/share/qemu-efi-aarch64/QEMU_EFI.fd instead of current QEMU_EFI.fd.
-2.Delete -kernel Image -append "root=/dev/vda1 nokaslr console=ttyAMA0" in the command.
+Delete -kernel Image -append "root=/dev/vda1 nokaslr console=ttyAMA0" in the command.
+VM will use the kernel in the qcow2 to start.
 ```
 
+Error of openvswitch on ubuntu:
 ```
 2023-07-12 11:21:40,859 avocado.virttest.utils_net ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Host does not support OpenVSwitch: Command         'systemctl restart openvswitch.service' failed.
 stdout: b''
@@ -71,17 +72,31 @@ additional_info: None
     raise exceptions.TestError("The firmware path is not exist."
 avocado.core.exceptions.TestError: The firmware path is not exist. Maybe you need to install related packages.
 ```
-
-
-
-service openvswitch-switch restart
-A dependency job for openvswitch-switch.service failed. See 'journalctl -xe' for details.
-
+Solution:
+```
+New version of openvswitch on ubuntu install /lib/systemd/system/openvswitch-switch.service instead of /lib/systemd/system/openvswitch.service.
+But avocado use "systemctl restart openvswitch.service".
+We can copy /lib/systemd/system/openvswitch-switch.service to /lib/systemd/system/openvswitch.service
+service openvswitch start.
 systemctl status openvswitch
-Unit openvswitch.service could not be found.
+```
 
 Error:
-`/usr/bin/ld: cannot find -luuid: No such file or directory`
+```
+service openvswitch-switch restart
+A dependency job for openvswitch-switch.service failed. See 'journalctl -xe' for details.
+```
+Solution for db.sock:
+```
+rm -r /usr/var/run
+ln -s /run /usr/var
+```
 
+Error:
+```
+/usr/bin/ld: cannot find -luuid: No such file or directory
+```
 Solution:
-`ln -s /usr/lib64/libuuid.so.1.3.0 /usr/lib64/libuuid.so`
+```
+ln -s /usr/lib64/libuuid.so.1.3.0 /usr/lib64/libuuid.so
+```
