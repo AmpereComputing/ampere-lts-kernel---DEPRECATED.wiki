@@ -122,3 +122,21 @@ Root cause:
 ```
 [qemu output] qemu-system-aarch64: -vnc :0: Failed to find an available port: Address already in use
 ```
+
+
+Error On AmpereOne:
+```
+sudo ./qemu-system-aarch64 -machine virt -cpu max -accel kvm -bios QEMU_EFI.fd -drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -nographic -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G
+
+The VM blocks after print:
+EFI stub: Booting Linux Kernel...
+EFI stub: EFI_RNG_PROTOCOL unavailable, no randomness supplied
+EFI stub: Using DTB from configuration table
+EFI stub: Exiting boot services and installing virtual address map...
+```
+How to show kernel log:
+```
+Press E in grub
+Add earlycon=pl011,mmio,0x09000000 at the tail of "linux /boot/vmlinuz"
+Press Ctrl+x
+```
