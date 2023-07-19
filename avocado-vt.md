@@ -124,7 +124,7 @@ Root cause:
 ```
 
 
-Error On AmpereOne:
+AmpereOne has the following error, but Ampere Altra uses the same command and the image works fine:
 ```
 sudo ./qemu-system-aarch64 -machine virt -cpu max -accel kvm -bios QEMU_EFI.fd -drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -nographic -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G
 
@@ -139,4 +139,22 @@ How to show kernel log:
 Press E in grub
 Add earlycon=pl011,mmio,0x09000000 at the tail of "linux /boot/vmlinuz"
 Press Ctrl+x
+
+[    0.000000] Booting Linux on physical CPU 0x0                                                                                                                                   
+[    0.000000] Linux version 4.13.9-300.fc27.aarch64 (mockbuild@buildvm-aarch64-02.arm.fedoraproject.org) (gcc version 7.2.1 20170915 (Red Hat 7.2.1-2) (GCC)) #1 SMP Mon Oct 23 13:33:18 UTC 2017                                                                                                                                                                    
+[    0.000000] Boot CPU: AArch64 Processor [c00fac31]                                                                                                                              
+[    0.000000] earlycon: pl11 at MMIO 0x0000000009000000 (options '')                                                                                                              
+[    0.000000] bootconsole [pl11] enabled                                                                                                                                          
+[    0.000000] efi: Getting EFI parameters from FDT:                                                                                                                               
+[    0.000000] efi: EFI v2.70 by EDK II                                                                                                                                            
+[    0.000000] efi:  SMBIOS 3.0=0x13bed0000  MEMATTR=0x13a892018  ACPI 2.0=0x138430018                                                                                             
+[    0.000000] cma: Reserved 64 MiB at 0x00000000fc000000                                                                                                                          
+[    0.000000] ------------[ cut here ]------------                                                                                                                                
+[    0.000000] kernel BUG at arch/arm64/mm/mmu.c:154!                                                                                                                              
+[    0.000000] Internal error: Oops - BUG: 0 [#1] SMP                                                                                                                              
+[    0.000000] Modules linked in:                                                                                                                                                  
+[    0.000000] CPU: 0 PID: 0 Comm: swapper Not tainted 4.13.9-300.fc27.aarch64 #1                                                                                                  
+[    0.000000] task: ffff0000092d3400 task.stack: ffff0000092c0000                                                                                                                 
+[    0.000000] PC is at alloc_init_pud+0x530/0x598                                                                                                                                 
+[    0.000000] LR is at alloc_init_pud+0x264/0x598
 ```
