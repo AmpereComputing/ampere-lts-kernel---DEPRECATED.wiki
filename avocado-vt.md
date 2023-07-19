@@ -100,3 +100,25 @@ Solution:
 ```
 ln -s /usr/lib64/libuuid.so.1.3.0 /usr/lib64/libuuid.so
 ```
+
+Error on Altra
+```
+Reproduced traceback from: /usr/local/lib/python3.10/dist-packages/avocado_vt/test.py:274
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/dist-packages/virttest/error_context.py", line 135, in new_fn
+    return fn(*args, **kwargs)
+  File "/root/avocado/data/avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/qemu/tests/migration.py", line 230, in run
+    vm.migrate(mig_timeout, mig_protocol, mig_cancel_delay,
+  File "/usr/local/lib/python3.10/dist-packages/virttest/error_context.py", line 135, in new_fn
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_vm.py", line 4631, in migrate
+    clone.create(migration_mode=protocol, mac_source=self,
+  File "/usr/local/lib/python3.10/dist-packages/virttest/error_context.py", line 135, in new_fn
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/virttest/qemu_vm.py", line 3450, in create
+    raise e
+```
+Root cause:
+```
+[qemu output] qemu-system-aarch64: -vnc :0: Failed to find an available port: Address already in use
+```
