@@ -5,5 +5,3 @@ ssh debian@127.0.0.1 -p 10021
 
 VM stucks.
 ```
-
-Job systemd-networkd-wait-online
