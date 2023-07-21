@@ -192,3 +192,13 @@ https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/31/Cloud/aa
 [    3.912752] systemd-journald[495]: Received client request to flush runtime journal.
 [    3.923655] systemd-journald[495]: File /var/log/journal/10eb410d53db4d31bf07b6bdb457508a/system.journal corrupted or uncleanly shut down, renaming and replacing.
 ```
+
+
+./run-kvm-unit-test.sh
+```
+RESULTS    : PASS 27 | ERROR 0 | FAIL 0 | SKIP 11 | WARN 0 | INTERRUPT 0 | CANCEL 0
+```
+Downalod https://nmap.org/dist/nmap-7.94.tar.bz2 and install it.
+```
+RESULTS    : PASS 33 | ERROR 0 | FAIL 0 | SKIP 5 | WARN 0 | INTERRUPT 0 | CANCEL 0
+```
