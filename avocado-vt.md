@@ -167,6 +167,37 @@ ECHO 'Post set up finished'
 
 
 ```
+Update the config with `avocado vt-bootstrap --vt-type qemu --vt-guest-os Fedora.35.aarch64`
+
+## Valid QEMU config
+```
+/usr/bin/qemu-img create -f qcow2 /root/avocado/data/avocado-vt/images/f35-aarch64_test.qcow2 20G
+
+MALLOC_PERTURB_=1  /usr/bin/qemu-system-aarch64 \
+    -S  -monitor unix:/tmp/qmp-test,server,nowait -nographic \
+    -name 'avocado-vt-vm1-ks' \
+    -blockdev node-name=file_aavmf_code,driver=file,filename=/usr/share/edk2/aarch64/QEMU_EFI-silent-pflash.raw,auto-read-only=on,discard=unmap \
+    -blockdev node-name=drive_aavmf_code,driver=raw,read-only=on,file=file_aavmf_code \
+    -blockdev node-name=file_aavmf_vars,driver=file,filename=/root/avocado/data/avocado-vt/avocado-vt-vm1_f35-aarch64_qcow2_filesystem_VARS.raw,auto-read-only=on,discard=unmap \
+    -blockdev node-name=drive_aavmf_vars,driver=raw,read-only=off,file=file_aavmf_vars \
+    -machine virt,gic-version=host,pflash0=drive_aavmf_code,pflash1=drive_aavmf_vars,memory-backend=mem-machine_mem  \
+    -m 2048 \
+    -object memory-backend-ram,size=2048M,id=mem-machine_mem  \
+    -smp 2,maxcpus=2,cores=2,threads=1,clusters=1,sockets=1  \
+    -cpu 'host' \
+    -device qemu-xhci,id=usb1 \
+    -device usb-tablet,id=usb-tablet1,bus=usb1.0,port=1 \
+    -blockdev node-name=file_image1,driver=file,aio=native,filename=/root/avocado/data/avocado-vt/images/f35-aarch64_test.qcow2,cache.direct=on,cache.no-flush=off \
+    -blockdev node-name=drive_image1,driver=qcow2,cache.direct=on,cache.no-flush=off,file=file_image1 \
+    -device virtio-blk-device,id=image1,drive=drive_image1,bootindex=1,write-cache=on \
+    -kernel '/root/avocado/data/avocado-vt/images/f35-aarch64/vmlinuz'  \
+    -append 'console=ttyAMA0 console=ttyS0 loglevel=7 inst.ks=http://10.76.119.70/ks.cfg'  \
+    -initrd '/root/avocado/data/avocado-vt/images/f35-aarch64/initrd.img'  \
+    -rtc base=utc,clock=host \
+    -enable-kvm \
+    -device virtio-mouse-device,id=input_mouse1 \
+    -device virtio-keyboard-device,id=input_keyboard1
+```
 
 ## Q&A
 Error:
