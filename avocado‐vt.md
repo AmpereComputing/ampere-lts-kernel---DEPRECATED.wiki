@@ -197,7 +197,7 @@ MALLOC_PERTURB_=1  /usr/bin/qemu-system-aarch64 \
     -blockdev node-name=drive_image1,driver=qcow2,cache.direct=on,cache.no-flush=off,file=file_image1 \
     -device virtio-blk-device,id=image1,drive=drive_image1,bootindex=1,write-cache=on \
     -kernel '/root/avocado/data/avocado-vt/images/f35-aarch64/vmlinuz'  \
-    -append 'console=ttyAMA0 console=ttyS0 loglevel=7 inst.ks=http://10.76.119.70/ks.cfg'  \
+    -append 'console=ttyAMA0 console=ttyS0 loglevel=7 inst.ks=http://10.76.*.*/ks.cfg'  \
     -initrd '/root/avocado/data/avocado-vt/images/f35-aarch64/initrd.img'  \
     -rtc base=utc,clock=host \
     -enable-kvm \
