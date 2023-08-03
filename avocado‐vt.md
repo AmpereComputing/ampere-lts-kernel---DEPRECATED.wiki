@@ -206,7 +206,7 @@ MALLOC_PERTURB_=1  /usr/bin/qemu-system-aarch64 \
 ```
 
 ## Q&A
-Error:
+### Error:
 ```
 sudo ./qemu-system-aarch64 -machine virt -cpu host -accel kvm -bios QEMU_EFI.fd -kernel Image -append 'root=/dev/vda1 nokaslr console=ttyAMA0' -drive if=none,file=debian-sid-nocloud-arm64-daily.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -nographic -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G
 ./qemu-system-aarch64: error while loading shared libraries: libsasl2.so.2: cannot open shared object file: No such file or directory
@@ -251,7 +251,7 @@ Delete -kernel Image -append "root=/dev/vda1 nokaslr console=ttyAMA0" in the com
 VM will use the kernel in the qcow2 to start.
 ```
 
-Error of openvswitch on ubuntu:
+### Error of openvswitch on ubuntu:
 ```
 2023-07-12 11:21:40,859 avocado.virttest.utils_net ERROR| 01-type_specific.io-github-autotest-qemu.migrate.default.tcp.default: Host does not support OpenVSwitch: Command         'systemctl restart openvswitch.service' failed.
 stdout: b''
@@ -280,7 +280,7 @@ service openvswitch start.
 systemctl status openvswitch
 ```
 
-Error:
+### Error:
 ```
 service openvswitch-switch restart
 A dependency job for openvswitch-switch.service failed. See 'journalctl -xe' for details.
@@ -291,7 +291,7 @@ rm -r /usr/var/run
 ln -s /run /usr/var
 ```
 
-Error:
+### Error:
 ```
 /usr/bin/ld: cannot find -luuid: No such file or directory
 ```
@@ -300,7 +300,7 @@ Solution:
 ln -s /usr/lib64/libuuid.so.1.3.0 /usr/lib64/libuuid.so
 ```
 
-Error on Altra
+### Error on Altra
 ```
 Reproduced traceback from: /usr/local/lib/python3.10/dist-packages/avocado_vt/test.py:274
 Traceback (most recent call last):
@@ -330,7 +330,7 @@ vnc 0 use port 5900,vnc1 use port 5901
 ```
 
 
-AmpereOne has the following error, but Ampere Altra uses the same command and the image works fine:
+### AmpereOne has the following error, but Ampere Altra uses the same command and the image works fine:
 ```
 sudo ./qemu-system-aarch64 -machine virt -cpu max -accel kvm -bios QEMU_EFI.fd -drive if=none,file=/root/avocado/data/avocado-vt/images/jeos-27-aarch64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -nographic -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G
 
@@ -376,7 +376,7 @@ RESULTS    : PASS 33 | ERROR 0 | FAIL 0 | SKIP 5 | WARN 0 | INTERRUPT 0 | CANCEL
 ```
 
 
-Error:
+### Error:
 ```
 avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg:241:            nfs_dir = REPLACE_THIS_WITH_NFS_DIRECTORY
 ```
@@ -390,7 +390,7 @@ avocado-vt/backends/qemu/cfg/subtests.cfg
                 nfs_dir = "/root/Dom/nfs"
 Setup nfs server and config nfs_server and nfs_dir.
 ```
-Error:
+### Error:
 ```
     aarch64-linux-gnu-gcc -fno-strict-aliasing -Wdate-time -D_FORTIFY_SOURCE=2 -g -ffile-prefix-map=/build/python2.7-3iiHDl/python2.7-2.7.18=. -flto=auto -ffat-lto-objects -flto=auto -ffat-lto-objects -fstack-protector-strong -Wformat -Werror=format-security -fPIC -I/usr/include/python2.7 -c src/wrapt/_wrappers.c -o build/temp.linux-aarch64-2.7/src/wrapt/_wrappers.o
     src/wrapt/_wrappers.c:3:10: fatal error: Python.h: No such file or directory
@@ -403,7 +403,7 @@ Solution:
 ```
 apt-get install python-dev
 ```
-Error
+### Error
 ```
 qemu-system-aarch64: -redir: invalid option
 qemu-system-aarch64: -net user: network backend 'user' is not compiled into this binary
@@ -415,7 +415,7 @@ Enable slirp when compile qemu8.0
 
 qemu4.2 doesn't need '--enable-slirp',but the user backend works well.
 ```
-Error
+### Error
 ```
 No python imaging library installed
 pip install Pillow
