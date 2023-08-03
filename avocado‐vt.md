@@ -7,7 +7,13 @@ JOB LOG    : /root/avocado/job-results/job-2023-07-10T23.21-e78eaf9/job.log
  (01/21) type_specific.io-github-autotest-qemu.migrate.default.tcp.default: STARTED
 ```
 
+## How to use monitor on qemu.
+```
+./qemu-system-aarch64 ... -monitor unix:/tmp/qmp-test,server,nowait
 
+Start another shell:
+nc -U /tmp/qmp-test 
+```
 
 ## New Fedora 35 configuration
 /usr/local/lib/python3.11/site-packages/virttest/shared/cfg/guest-os/Linux/Fedora/35.cfg
@@ -415,12 +421,4 @@ No python imaging library installed
 pip install Pillow
 ```
 
-
-## How to use monitor on qemu.
-```
-./qemu-system-aarch64 ... -monitor unix:/tmp/qmp-test,server,nowait
-
-Start another shell:
-nc -U /tmp/qmp-test 
-```
 
