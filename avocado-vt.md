@@ -122,6 +122,13 @@ Root cause:
 ```
 [qemu output] qemu-system-aarch64: -vnc :0: Failed to find an available port: Address already in use
 ```
+Solution:
+```
+Use other vnc number,eg 1.
+qemu-syst 27125 27129 qemu-syst             root   16u     IPv4            5255373        0t0        TCP *:5900 (LISTEN)
+qemu-syst 27324 27354 qemu-syst             root   17u     IPv6            5403990        0t0        TCP *:5901 (LISTEN)
+vnc 0 use port 5900,vnc1 use port 5901
+```
 
 
 AmpereOne has the following error, but Ampere Altra uses the same command and the image works fine:
@@ -134,7 +141,7 @@ EFI stub: EFI_RNG_PROTOCOL unavailable, no randomness supplied
 EFI stub: Using DTB from configuration table
 EFI stub: Exiting boot services and installing virtual address map...
 ```
-How to show kernel log:
+How to show more kernel log:
 ```
 Press E in grub
 Add earlycon=pl011,mmio,0x09000000 at the tail of "linux /boot/vmlinuz"
@@ -160,40 +167,6 @@ Press Ctrl+x
 ```
 
 
-https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/31/Cloud/aarch64/images/Fedora-Cloud-Base-31-1.9.aarch64.qcow2
-```
-[    1.838224] audit: type=1130 audit(1689840744.400:7): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=kernel msg='unit=dracut-initqueue comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
-[    1.917108] random: fast init done
-[    1.919816] audit: type=1130 audit(1689840744.480:8): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=kernel msg='unit=systemd-fsck-root comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
-[    1.932229] EXT4-fs (vda2): mounted filesystem with ordered data mode. Opts: (null)
-[    2.170281] audit: type=1130 audit(1689840744.730:9): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=kernel msg='unit=initrd-parse-etc comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
-[    2.174254] audit: type=1131 audit(1689840744.730:10): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=kernel msg='unit=initrd-parse-etc comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
-[    2.477733] systemd-journald[332]: Received SIGTERM from PID 1 (systemd).
-[    2.519024] printk: systemd: 24 output lines suppressed due to ratelimiting
-[    3.111030] SELinux:  policy capability network_peer_controls=1
-[    3.111577] SELinux:  policy capability open_perms=1
-[    3.111939] SELinux:  policy capability extended_socket_class=1
-[    3.112366] SELinux:  policy capability always_check_network=0
-[    3.112793] SELinux:  policy capability cgroup_seclabel=1
-[    3.113191] SELinux:  policy capability nnp_nosuid_transition=1
-[    3.160931] systemd[1]: Successfully loaded SELinux policy in 387.548ms.
-[    3.227987] systemd[1]: Relabelled /dev, /dev/shm, /run, /sys/fs/cgroup in 19.598ms.
-[    3.234943] systemd[1]: systemd v243-4.gitef67743.fc31 running in system mode. (+PAM +AUDIT +SELINUX +IMA -APPARMOR +SMACK +SYSVINIT +UTMP +LIBCRYPTSETUP +GCRYPT +GNUTLS +ACL +XZ +LZ4 +SECCOMP +BLKID +ELFUTILS +KMOD +IDN2 -IDN +PCRE2 default-hierarchy=unified)
-[    3.236944] systemd[1]: Detected virtualization kvm.
-[    3.237321] systemd[1]: Detected architecture arm64.
-[    3.242340] systemd[1]: Set hostname to <localhost.localdomain>.
-[    3.523788] systemd[1]: /usr/lib/systemd/system/sssd.service:12: PIDFile= references a path below legacy directory /var/run/, updating /var/run/sssd.pid → /run/sssd.pid; please update the unit file accordingly.
-[    3.636316] systemd[1]: /usr/lib/systemd/system/sssd-kcm.socket:7: ListenStream= references a path below legacy directory /var/run/, updating /var/run/.heim_org.h5l.kcm-socket → /run/.heim_org.h5l.kcm-socket; please update the unit file accordingly.
-[    3.698913] systemd[1]: initrd-switch-root.service: Succeeded.
-[    3.700004] systemd[1]: Stopped Switch Root.
-[    3.701003] systemd[1]: systemd-journald.service: Service has no hold-off time (RestartSec=0), scheduling restart.
-[    3.702512] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
-[    3.778002] EXT4-fs (vda2): re-mounted. Opts: (null)
-[    3.912752] systemd-journald[495]: Received client request to flush runtime journal.
-[    3.923655] systemd-journald[495]: File /var/log/journal/10eb410d53db4d31bf07b6bdb457508a/system.journal corrupted or uncleanly shut down, renaming and replacing.
-```
-
-
 ./run-kvm-unit-test.sh
 ```
 RESULTS    : PASS 27 | ERROR 0 | FAIL 0 | SKIP 11 | WARN 0 | INTERRUPT 0 | CANCEL 0
@@ -202,3 +175,28 @@ Downalod https://nmap.org/dist/nmap-7.94.tar.bz2 and install it.
 ```
 RESULTS    : PASS 33 | ERROR 0 | FAIL 0 | SKIP 5 | WARN 0 | INTERRUPT 0 | CANCEL 0
 ```
+
+
+Error:
+```
+avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg:241:            nfs_dir = REPLACE_THIS_WITH_NFS_DIRECTORY
+```
+Solution:
+```
+avocado-vt/backends/qemu/cfg/subtests.cfg
+            - nfs:
+                only Linux
+                medium = nfs
+                nfs_server = "10.76.*.*"       
+                nfs_dir = "/root/Dom/nfs"
+Setup nfs server and config nfs_server and nfs_dir.
+```
+
+## How to use monitor on qemu.
+```
+./qemu-system-aarch64 ... -monitor unix:/tmp/qmp-test,server,nowait
+
+Start another shell:
+nc -U /tmp/qmp-test 
+```
+
