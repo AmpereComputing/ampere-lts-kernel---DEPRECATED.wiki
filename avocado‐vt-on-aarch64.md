@@ -1,11 +1,33 @@
-ln -s /usr/bin/qemu-system-aarch64 /usr/bin/kvm
+## Getting Started
+Install avocado-vt:
+```
+dnf install xz tcpdump iproute iputils gcc glibc-headers nc git
+git clone https://github.com/avocado-framework/avocado-vt
+cd avocado-vt
+pip install .
+```
+Copy files to the following directory:
+```
+/usr/local/lib/python3.11/site-packages/virttest/shared/cfg/guest-os/Linux/Fedora/35.cfg
+/usr/local/lib/python3.11/site-packages/virttest/shared/downloads/f35-aarch64.ini
+/usr/local/lib/python3.11/site-packages/virttest/shared/unattended/Fedora-35.ks
+```
+Reload config:
+```
+avocado vt-bootstrap --vt-type qemu --vt-guest-os Fedora.35.aarch64 
+```
+Run test:
+```
+avocado run io-github-autotest-qemu.unattended_install.url.http_ks.default_install.aio_native --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
+or
+avocado --show all run io-github-autotest-qemu.unattended_install.url.http_ks.default_install.aio_native --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
+```
+Check the log:
+```
+Test log:/root/avocado/job-results/latest/full.log
+VM log:/root/avocado/job-results/latest/test-results/1-io-github-autotest-qemu.unattended_install.url.http_ks.default_install.aio_native/serial-serial0-avocado-vt-vm1.log
+```
 
-avocado run type_specific.io-github-autotest-qemu.migrate.default.tcp
-```
-JOB ID     : e78eaf95a074ea9ede6a3793175c5b53cab5c063
-JOB LOG    : /root/avocado/job-results/job-2023-07-10T23.21-e78eaf9/job.log
- (01/21) type_specific.io-github-autotest-qemu.migrate.default.tcp.default: STARTED
-```
 
 ## How to use monitor on qemu.
 ```
