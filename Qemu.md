@@ -51,3 +51,7 @@ return:
 qemu-system-aarch64: No machine specified, and there is no default
 Use -machine help to list supported machines
 ```
+Solution:
+```
+echo -e 'help\nquit' | /home/dom/Qemu/code/qemu_6.2/build/qemu-system-aarch64 -machine none -monitor stdio -vnc none -S
+```
