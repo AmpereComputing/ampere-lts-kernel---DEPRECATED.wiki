@@ -37,3 +37,17 @@ VM gets stuck when kvm is enabled.
 ```
 echo -e '{ "execute": "qmp_capabilities" }\n { "execute": "query-commands", "id": "RAND91" }\n { "execute": "quit" }' | qemu-system-x86_64 -qmp stdio -vnc none -S
 ```
+
+## HMP usage
+Output help message on aarch64 platform
+```
+echo -e 'help\nquit' | /home/dom/Qemu/code/qemu_6.2/build/qemu-system-x86_64 -monitor stdio -vnc none -S
+```
+Output error on aarch64 platform:
+```
+echo -e 'help\nquit' | /home/dom/Qemu/code/qemu_6.2/build/qemu-system-aarch64 -monitor stdio -vnc none -S
+
+return:
+qemu-system-aarch64: No machine specified, and there is no default
+Use -machine help to list supported machines
+```
