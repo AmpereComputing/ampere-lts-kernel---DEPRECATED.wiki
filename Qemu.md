@@ -60,13 +60,33 @@ The command with pipe is same as:
 (qemu) help
 (qemu) quit
 ```
-process.run
+Python command
 ```
+virttest/qemu_devices/qcontainer.py
             _ = process.run("echo -e 'help\nquit' | %s -monitor "
                             "stdio -vnc none -S" % qemu_binary,
                             timeout=10, ignore_status=True,
                             shell=True, verbose=False).stdout_text
-
-2023-08-07 20:59:33,636 avocado.virttest.qemu_devices.qcontainer INFO | 1-io-github-autotest-qemu.save_restore.lifecycle_short: Dom,get_hmp_cmds 1.0 _ = ,cmd = echo -e 'help   quit' | /usr/bin/qemu-system-aarch64 -machine none -monitor stdio -vnc none -S
-2023-08-07 20:59:33,637 avocado.virttest.qemu_devices.qcontainer INFO | 1-io-github-autotest-qemu.save_restore.lifecycle_short: Dom,get_hmp_cmds 1.1 _ = QEMU 8.0.3 monitor - type 'help' for more information^M (qemu) -^[[K^[[D-e^[[K^[[D^[[D-e ^[[K^[[D^[[D^[[D-e h^[[K^[[D^[[D^[[D^[[D-e he^[[K^[[D^[[D^[[D^[[D^[[D-e hel^[[K^[[D^[[D^[[D^[[D^[[D^[[D-e help^[[K^M unknown command: '-e'^M (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
+```
+It returns:
+```
+QEMU 8.0.3 monitor - type 'help' for more information^M (qemu) -^[[K^[[D-e^[[K^[[D^[[D-e ^[[K^[[D^[[D^[[D-e h^[[K^[[D^[[D^[[D^[[D-e he^[[K^[[D^[[D^[[D^[[D^[[D-e hel^[[K^[[D^[[D^[[D^[[D^[[D^[[D-e help^[[K^M unknown command: '-e'^M (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
+```
+Solution:
+```
+            _ = process.run("echo 'help\nquit' | %s -monitor "
+                            "stdio -vnc none -S" % qemu_binary,
+                            timeout=10, ignore_status=True,
+                            shell=True, verbose=False).stdout_text
+It returns:
+QEMU 8.0.3 monitor - type 'help' for more information^M
+(qemu) h^[[K^[[Dhe^[[K^[[D^[[Dhel^[[K^[[D^[[D^[[Dhelp^[[K^M
+announce_self [interfaces] [id] -- Trigger GARP/RARP announcements^M
+balloon target -- request VM to change its memory allocation (in MB)^M
+block_job_cancel [-f] device -- stop an active background block operation (use -f^M
+             if you want to abort the operation immediately^M
+             instead of keep running until data is in sync)^M
+...
+xp /fmt addr -- physical memory dump starting at 'addr'^M
+(qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
 ```
