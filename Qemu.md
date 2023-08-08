@@ -60,7 +60,7 @@ The command with pipe is same as:
 (qemu) help
 (qemu) quit
 ```
-Python command
+### Shell error in python
 ```
 virttest/qemu_devices/qcontainer.py
             _ = process.run("echo -e 'help\nquit' | %s -monitor "
