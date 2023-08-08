@@ -443,4 +443,40 @@ No python imaging library installed
 pip install Pillow
 ```
 
+### Error:
+avocado run io-github-autotest-qemu.save_restore --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
+```
+QMP command 'migrate_set_speed' failed    (arguments: {'value': 1152921504606846976},    error message: {'class': 'CommandNotFound', 'desc': 'The command migrate_set_speed has not been found'})
+```
+Root cause:
+```
+virttest/qemu_devices/qcontainer.py
+            _ = process.run("echo -e 'help\nquit' | %s -monitor "
+                            "stdio -vnc none -S" % qemu_binary,
+                            timeout=10, ignore_status=True,
+                            shell=True, verbose=False).stdout_text
+```
+It returns:
+```
+QEMU 8.0.3 monitor - type 'help' for more information^M (qemu) -^[[K^[[D-e^[[K^[[D^[[D-e ^[[K^[[D^[[D^[[D-e h^[[K^[[D^[[D^[[D^[[D-e he^[[K^[[D^[[D^[[D^[[D^[[D-e hel^[[K^[[D^[[D^[[D^[[D^[[D^[[D-e help^[[K^M unknown command: '-e'^M (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
+```
+Solution:
+```
+            _ = process.run("echo 'help\nquit' | %s -monitor "
+                            "stdio -vnc none -S" % qemu_binary,
+                            timeout=10, ignore_status=True,
+                            shell=True, verbose=False).stdout_text
+It returns:
+QEMU 8.0.3 monitor - type 'help' for more information^M
+(qemu) h^[[K^[[Dhe^[[K^[[D^[[Dhel^[[K^[[D^[[D^[[Dhelp^[[K^M
+announce_self [interfaces] [id] -- Trigger GARP/RARP announcements^M
+balloon target -- request VM to change its memory allocation (in MB)^M
+block_job_cancel [-f] device -- stop an active background block operation (use -f^M
+             if you want to abort the operation immediately^M
+             instead of keep running until data is in sync)^M
+...
+xp /fmt addr -- physical memory dump starting at 'addr'^M
+(qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
+```
+
 
