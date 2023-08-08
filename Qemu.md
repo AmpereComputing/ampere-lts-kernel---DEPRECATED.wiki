@@ -59,6 +59,8 @@ The command with pipe is same as:
 /home/dom/Qemu/code/qemu_6.2/build/qemu-system-aarch64 -machine none -monitor stdio -vnc none -S
 (qemu) help
 (qemu) quit
+
+BTW,the parameter "-e" must exist in shell,but not in python.
 ```
 ### Shell error in python
 ```
