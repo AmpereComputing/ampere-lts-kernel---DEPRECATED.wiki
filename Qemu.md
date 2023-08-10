@@ -92,3 +92,32 @@ block_job_cancel [-f] device -- stop an active background block operation (use -
 xp /fmt addr -- physical memory dump starting at 'addr'^M
 (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
 ```
+
+### nvme Command:
+```
+qemu-img create -f raw nvm.img 10G
+qemu-system-aarch64 -nographic -machine virt -cpu host -accel kvm -bios images/QEMU_EFI.fd -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G -net nic -net user,hostfwd=tcp::10021-:22 -drive if=none,file=images/debian-12-generic-arm64-20230711-1438.qcow2,format=qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -drive if=none,file=images/cloudinit,format=raw,id=hd10 -device virtio-blk-pci,drive=hd10,bootindex=10 -drive file=images/nvm.img,format=raw,if=none,id=nvm -device nvme,serial=foo,drive=nvm
+
+On VM:
+lsblk
+NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+vda     254:0    0    2G  0 disk
+├─vda1  254:1    0  1.9G  0 part /
+└─vda15 254:15   0  127M  0 part /boot/efi
+vdb     254:16   0    8M  0 disk
+nvme0n1 259:0    0   10G  0 disk
+
+mkdir nvme
+mount /dev/nvme0n1 nvme
+wrong fs type, bad option, bad superblock on /dev/nvme0n1, missing codepage or helper program, or other error.
+```
+Solution:
+```
+1.Create partition.
+fdisk /dev/nvme0n1
+n     
+p
+w
+
+mount /dev/nvme0n1p1 nvme
+```
