@@ -51,6 +51,10 @@ virsh snapshot-list debian12
 virsh snapshot-revert debian12 1620616838
 virsh snapshot-delete debian12 1620616838
 ```
+Connect VM with virsh console
+```
+virsh console debian12
+```
 
 debian12.xml
 ```
