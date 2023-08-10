@@ -118,8 +118,9 @@ fdisk /dev/nvme0n1
 n     
 p
 w
-
+2.Format partition
 mkfs.ext4 /dev/nvme0n1p1
 
+3.Mount partition
 mount /dev/nvme0n1p1 nvme
 ```
