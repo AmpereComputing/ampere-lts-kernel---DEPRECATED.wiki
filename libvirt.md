@@ -1,3 +1,10 @@
+## Install:
+```
+sudo apt install libvirt-daemon virt-manager bridge-utils -y
+sudo systemctl enable libvirtd
+sudo systemctl start libvirtd
+```
+
 ## Build
 ```
 git clone https://github.com/libvirt/libvirt.git
@@ -27,9 +34,24 @@ apt-get install python3-docutils
 ### Command:
 ```
 virsh define debian12.xml
-virsh start
+virsh start debian12
 virsh list --all
+virsh shutdown debian12
+virsh destory debian12
+virsh dumpxml debian12
+virsh undefine debian12
+virsh suspend debian12
+virsh resume debian12
 ```
+virsh snapshot
+```
+virsh snapshot-create debian12
+virsh snapshot-current debian12
+virsh snapshot-list debian12
+virsh snapshot-revert debian12 1620616838
+virsh snapshot-delete debian12 1620616838
+```
+
 debian12.xml
 ```
 <domain type='kvm'>
@@ -145,6 +167,45 @@ debian12.xml
   </devices>
 </domain>
 ```
+## Python code
+Example:
+```
+import libvirt
+import time
+from xml.etree import ElementTree
+
+conn=libvirt.open("qemu:///system")
+for id in conn.listDomainsID():
+    domain=conn.lookupByID(id)
+    print("name = " + domain.name())
+    print("UUID = " + domain.UUIDString())
+    print("info = " + str(domain.info()))
+
+    t1=time.time()
+    c1=int(domain.info()[4])
+    time.sleep(1);
+    t2=time.time();
+    c2=int(domain.info()[4])
+    c_nums=int(domain.info()[3])
+    usage=(c2-c1)*100/((t2-t1)*c_nums*1e9)
+    print("%s Cpu usage:%f" %(domain.name(),usage))
+
+    domain.setMemoryStatsPeriod(10)
+    meminfo=domain.memoryStats()
+    print("meminfo = " + str(meminfo))
+
+    tree=ElementTree.fromstring(domain.XMLDesc())
+    devices=tree.findall('devices/disk/target')
+    for d in devices:
+        device=d.get('dev')
+        try:
+            devinfo=domain.blockInfo(device)
+        except libvirt.libvirtError:pass
+    print("device = %s,devinfo = %s"%(str(device),str(devinfo)))
+
+conn.close()
+```
+
 
 
 
