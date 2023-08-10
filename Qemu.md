@@ -119,5 +119,7 @@ n
 p
 w
 
+mkfs.ext4 /dev/nvme0n1p1
+
 mount /dev/nvme0n1p1 nvme
 ```
