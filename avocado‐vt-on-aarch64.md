@@ -478,6 +478,37 @@ block_job_cancel [-f] device -- stop an active background block operation (use -
 xp /fmt addr -- physical memory dump starting at 'addr'^M
 (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
 ```
+### Nonetype error:
+```
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/dist-packages/avocado/core/main.py", line 50, in handle_exception
+    tmp, name = tempfile.mkstemp(".log", prefix, get_crash_dir())
+  File "/usr/local/lib/python3.10/dist-packages/avocado/core/main.py", line 37, in get_crash_dir
+    crash_dir_path = os.path.join(config.get("datadir.paths.data_dir"), "crashes")
+  File "/usr/lib/python3.10/posixpath.py", line 76, in join
+    a = os.fspath(a)
+TypeError: expected str, bytes or os.PathLike object, not NoneType
+```
+Solution,reinstall avocado:
+```
+pip uninstall avocado-framework
+pip uninstall avocado-framework-plugin-vt
+pip install git+https://github.com/avocado-framework/avocado-vt
+```
+### Error about kernel config:
+```
+avocado.virttest.tests.unattended_install: 1-io-github-autotest-qemu.unattended_install.nfs.extra_cdrom_ks.default_install.aio_native: Monitoring serial console log for completion
+ message: /root/avocado/job-results/job-2023-08-03T23.19-46b7f59/test-results/1-io-github-autotest-qemu.unattended_install.nfs.extra_cdrom_ks.default_install.aio_native/serial-serial0-avocado-vt-vm1.log
+avocado.virttest.tests.unattended_install: 1-io-github-autotest-qemu.unattended_install.nfs.extra_cdrom_ks.default_install.aio_native: Cannot read from serial log file after 11 tries
+
+./qemu-system-aarch64 -nographic -machine virt,gic-version=max -enable-kvm -bios /usr/share/edk2/aarch64/QEMU_EFI.fd -smp cpus=8 -m 4G -net nic -net user,hostfwd=tcp::2222-:22 -drive if=none,file=debian-12-nocloud-arm64-20230711-1438.qcow2,format=qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -drive if=none,file=cloudinit,format=raw,id=hd10 -device virtio-blk-pci,drive=hd10,bootindex=10
+qemu-system-aarch64: KVM is not supported for this guest CPU type
+qemu-system-aarch64: kvm_init_vcpu failed: Invalid argument
+```
+Solution:
+```
+It has something to do with the kernel configuration, but I don't know which one.
+```
 
 ### make check-avocado Error:
 ```
