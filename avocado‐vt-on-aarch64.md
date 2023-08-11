@@ -520,6 +520,10 @@ It has something to do with the kernel configuration, but I don't know which one
 ```
 (12/37) tests/avocado/migration.py:Migration.test_migration_with_tcp_localhost: ERROR: ConnectError: Failed to establish session: EOFError\n   Exit code: 1\n  Command: ./qemu-system-aarch64 -display none -vga none -chardev socket,id=mon,fd=15 -mon chardev=mon,mode=control -incoming tcp:localhost:31130 -nodefaults\n      Output: qemu-system-aarch64: No... (0.10 s)
 ```
+Solution:
+```
+TBD
+```
 
 ### Error:
 ```
