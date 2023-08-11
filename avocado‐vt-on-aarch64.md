@@ -479,4 +479,13 @@ xp /fmt addr -- physical memory dump starting at 'addr'^M
 (qemu) q^[[K^[[Dqu^[[K^[[D^[[Dqui^[[K^[[D^[[D^[[Dquit^[[K^M
 ```
 
+### make check-avocado Error:
+```
+ (09/37) tests/avocado/machine_aarch64_virt.py:Aarch64VirtMachine.test_alpine_virt_tcg_gic_max: INTERRUPTED: Test interrupted by SIGTERM\nRunner error occurred: Timeout reached\nOriginal status: ERROR\n{'name': '09-tests/avocado/machine_aarch64_virt.py:Aarch64VirtMachine.test_alpine_virt_tcg_gic_max', 'logdir': '/home/dom/Qemu/code/qemu/build/tests/results/job-2023... (360.53 s)
 
+2023-08-11 15:04:32,625 stacktrace       L0045 ERROR|   Command: ./qemu-system-aarch64 -display none -vga none -chardev socket,id=mon,fd=15 -mon chardev=mon,mode=control -incoming tcp:localhost:31130 -nodefaults
+2023-08-11 15:04:32,625 stacktrace       L0045 ERROR|   Output: qemu-system-aarch64: No machine specified, and there is no default
+```
+```
+(12/37) tests/avocado/migration.py:Migration.test_migration_with_tcp_localhost: ERROR: ConnectError: Failed to establish session: EOFError\n   Exit code: 1\n  Command: ./qemu-system-aarch64 -display none -vga none -chardev socket,id=mon,fd=15 -mon chardev=mon,mode=control -incoming tcp:localhost:31130 -nodefaults\n      Output: qemu-system-aarch64: No... (0.10 s)
+```
