@@ -520,3 +520,16 @@ It has something to do with the kernel configuration, but I don't know which one
 ```
 (12/37) tests/avocado/migration.py:Migration.test_migration_with_tcp_localhost: ERROR: ConnectError: Failed to establish session: EOFError\n   Exit code: 1\n  Command: ./qemu-system-aarch64 -display none -vga none -chardev socket,id=mon,fd=15 -mon chardev=mon,mode=control -incoming tcp:localhost:31130 -nodefaults\n      Output: qemu-system-aarch64: No... (0.10 s)
 ```
+
+### Error:
+```
+type_specific.io-github-autotest-qemu.passthrough_with_multipath_device: ERROR: VM 'avocado-vt-vm1' failed to start: Error occurred while executing make_create_command()
+io-github-autotest-qemu.timerclock.rtc: FAIL: Test fail on RTC device
+io-github-autotest-qemu.timerclock.hwclock: ERROR: Shell command failed: '/sbin/hwclock --set --date "2/2/80 03:04:00"'
+io-github-autotest-qemu.kdump.one_vm.with_stress.netperf_stress.default: ERROR: Stress isn't running
+io-github-autotest-qemu.trans_hugepage.migration: ERROR: VM creation command failed
+```
+Solution:
+```
+TBD
+```
