@@ -129,3 +129,24 @@ mkfs.ext4 /dev/nvme0n1p1
 3.Mount partition
 mount /dev/nvme0n1p1 nvme
 ```
+
+### SRIOV error:
+```
+./build/qemu-system-aarch64 -nographic -machine virt -cpu host -accel kvm -bios /home/dom/Qemu/bin/images/QEMU_EFI.fd -net user,hostfwd=tcp::2222-:22 -net nic -smp cpus=8 -m 4G -net nic -net user,hostfwd=tcp::10021-:22 -drive if=none,file=/home/dom/Qemu/bin/images/debian-12-generic-arm64-20230711-1438.qcow2,format=qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -drive if=none,file=/home/dom/Qemu/bin/images/cloudinit,format=raw,id=hd10 -device virtio-blk-pci,drive=hd10,bootindex=10 -device nvme-subsys,id=subsys0 -device nvme,id=nvme0,bus=pcie.0,addr=4.0,serial=deadbead,subsys=subsys0,sriov_max_vfs=3,sriov_vq_flexible=6,sriov_vi_flexible=3
+
+Error:slot 4 function 0 not available for nvme, in use by virtio-blk-pci,id=(null)
+```
+Solution
+```
+--device virtio-blk-pci
++-device virtio-blk-device
+```
+
+On VM Error:
+```
+echo 7 > /sys/bus/pci/devices/0000\:01\:00.0/sriov_numvfs
+[  171.261175] pci 0000:01:00.0: no driver bound to device; cannot configure SR-IOV
+bash: echo: write error: No such file or directory
+```
+Solution:
+TBD
