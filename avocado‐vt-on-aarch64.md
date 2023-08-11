@@ -527,15 +527,15 @@ TBD
 
 ### Error:
 ```
-avocado run type_specific.io-github-autotest-qemu.passthrough_with_multipath_device --vt-type qemu --vt-guest-os Fedora.36.aarch64 --vt-machine-type arm64-mmio
+avocado run type_specific.io-github-autotest-qemu.passthrough_with_multipath_device --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   ERROR: VM 'avocado-vt-vm1' failed to start: Error occurred while executing make_create_command()
-avocado run io-github-autotest-qemu.timerclock.rtc --vt-type qemu --vt-guest-os Fedora.36.aarch64 --vt-machine-type arm64-mmio
+avocado run io-github-autotest-qemu.timerclock.rtc --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   FAIL: Test fail on RTC device
-avocado run io-github-autotest-qemu.timerclock.hwclock --vt-type qemu --vt-guest-os Fedora.36.aarch64 --vt-machine-type arm64-mmio
+avocado run io-github-autotest-qemu.timerclock.hwclock --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   ERROR: Shell command failed: '/sbin/hwclock --set --date "2/2/80 03:04:00"'
-avocado run io-github-autotest-qemu.kdump.one_vm.with_stress.netperf_stress.default --vt-type qemu --vt-guest-os Fedora.36.aarch64 --vt-machine-type arm64-mmio
+avocado run io-github-autotest-qemu.kdump.one_vm.with_stress.netperf_stress.default --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   ERROR: Stress isn't running
-avocado run io-github-autotest-qemu.trans_hugepage.migration --vt-type qemu --vt-guest-os Fedora.36.aarch64 --vt-machine-type arm64-mmio
+avocado run io-github-autotest-qemu.trans_hugepage.migration --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   ERROR: VM creation command failed
 ```
 Solution:
