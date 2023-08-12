@@ -5,6 +5,8 @@ dnf install xz tcpdump iproute iputils gcc glibc-headers nc git
 git clone https://github.com/avocado-framework/avocado-vt
 cd avocado-vt
 pip install .
+
+pip install transitions
 ```
 Copy files to the following directory:
 ```
