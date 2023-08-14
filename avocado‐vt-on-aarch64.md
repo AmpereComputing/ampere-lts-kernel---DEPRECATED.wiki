@@ -7,6 +7,15 @@ cd avocado-vt
 pip install .
 
 pip install transitions
+
+modify /root/avocado/data/avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg
+-REPLACE_THIS_WITH_TREE_URL
+#https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/35/Server/aarch64/os/
+
+-REPLACE_THIS_WITH_NFS_DIRECTORY
+Create NFS server like:
+nfs_server = "10.76.*.*"
+nfs_dir = "/root/test/nfs"
 ```
 Copy files to the following directory:
 ```
