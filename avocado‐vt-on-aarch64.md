@@ -8,7 +8,8 @@ pip install .
 
 pip install transitions
 
-modify /root/avocado/data/avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg
+/root/avocado/data/avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg
+/root/avocado/data/avocado-vt/backends/qemu/cfg/subtests.cfg
 -REPLACE_THIS_WITH_TREE_URL
 #https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/35/Server/aarch64/os/
 
