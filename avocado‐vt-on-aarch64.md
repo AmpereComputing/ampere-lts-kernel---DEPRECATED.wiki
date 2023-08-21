@@ -410,7 +410,7 @@ RESULTS    : PASS 33 | ERROR 0 | FAIL 0 | SKIP 5 | WARN 0 | INTERRUPT 0 | CANCEL
 ```
 
 
-### Error:
+### REPLACE_THIS_WITH_NFS_DIRECTORY Error:
 ```
 avocado-vt/virttest/test-providers.d/downloads/io-github-autotest-qemu/generic/tests/cfg/unattended_install.cfg:241:            nfs_dir = REPLACE_THIS_WITH_NFS_DIRECTORY
 ```
@@ -424,7 +424,7 @@ avocado-vt/backends/qemu/cfg/subtests.cfg
                 nfs_dir = "/root/Dom/nfs"
 Setup nfs server and config nfs_server and nfs_dir.
 ```
-### Error:
+### Python.h Error:
 ```
     aarch64-linux-gnu-gcc -fno-strict-aliasing -Wdate-time -D_FORTIFY_SOURCE=2 -g -ffile-prefix-map=/build/python2.7-3iiHDl/python2.7-2.7.18=. -flto=auto -ffat-lto-objects -flto=auto -ffat-lto-objects -fstack-protector-strong -Wformat -Werror=format-security -fPIC -I/usr/include/python2.7 -c src/wrapt/_wrappers.c -o build/temp.linux-aarch64-2.7/src/wrapt/_wrappers.o
     src/wrapt/_wrappers.c:3:10: fatal error: Python.h: No such file or directory
@@ -437,7 +437,7 @@ Solution:
 ```
 apt-get install python-dev
 ```
-### Error
+### redir Error
 ```
 qemu-system-aarch64: -redir: invalid option
 qemu-system-aarch64: -net user: network backend 'user' is not compiled into this binary
@@ -449,13 +449,13 @@ Enable slirp when compile qemu8.0
 
 qemu4.2 doesn't need '--enable-slirp',but the user backend works well.
 ```
-### Error
+### imaging library Error
 ```
 No python imaging library installed
 pip install Pillow
 ```
 
-### Error:
+### io-github-autotest-qemu.save_restore Error:
 avocado run io-github-autotest-qemu.save_restore --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
 ```
 QMP command 'migrate_set_speed' failed    (arguments: {'value': 1152921504606846976},    error message: {'class': 'CommandNotFound', 'desc': 'The command migrate_set_speed has not been found'})
@@ -537,7 +537,7 @@ Solution:
 TBD
 ```
 
-### Error:
+### type_specific.io-github-autotest-qemu.passthrough_with_multipath_device Error:
 ```
 avocado run type_specific.io-github-autotest-qemu.passthrough_with_multipath_device --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-machine-type arm64-mmio
   ERROR: VM 'avocado-vt-vm1' failed to start: Error occurred while executing make_create_command()
