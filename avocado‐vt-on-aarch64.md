@@ -1,7 +1,8 @@
 ## Getting Started
 Install avocado-vt:
 ```
-dnf install xz tcpdump iproute iputils gcc glibc-headers nc git ksmtuned
+dnf install xz tcpdump iproute iputils gcc glibc-headers nc git
+dnf install genisoimage ksmtuned                  #They are what the cases requires
 git clone https://github.com/avocado-framework/avocado-vt
 cd avocado-vt
 pip install .
