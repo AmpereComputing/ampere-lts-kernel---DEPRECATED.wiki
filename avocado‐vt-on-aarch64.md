@@ -555,3 +555,67 @@ Solution:
 ```
 TBD
 ```
+
+### type_specific.io-github-autotest-qemu.balloon_stress error:
+This case will repeat a test 1000 times, and each time after sending BALLOON_CHANGE, QMP does not respond and avocado has to wait for 2 minutes before continuing to run.It looks like it's stuck.
+
+Solution:
+```
+TBD
+```
+
+### libvhost-user Error:
+```
+/usr/libexec/virtiofsd --socket-path=/var/tmp/avocado_5ngyr17b/avocado-vt-vm1-fs-virtiofsd.sock -o source=/tmp/virtio_fs_test -o cache=auto
+    -chardev socket,id=char_virtiofs_fs,path=/var/tmp/avocado_5ngyr17b/avocado-vt-vm1-fs-virtiofsd.sock \
+    -device vhost-user-fs-device,id=vufs_virtiofs_fs,chardev=char_virtiofs_fs,tag=myfs,queue-size=1024
+
+mkdir -p /mnt/myfs
+mount -t virtiofs myfs /mnt/myfs
+
+virtio_session_mount: Waiting for vhost-user socket connection...
+virtio_session_mount: Received vhost-user socket connection
+virtio_loop: Entry
+Killed
+fv_panic: libvhost-user: virtio legacy devices aren't supported by libvhost-user
+```
+Solution:
+```
+TBD
+```
+
+### virtiofsd Error:
+```
+/usr/libexec/virtiofsd --socket-path=/var/tmp/avocado-vt-vm1-fs-virtiofsd.sock -o source=/mnt/virtio_fs_test/ --thread-pool-size=32 --allow-direct-io -o cache=auto
+fuse: unknown option(s): `--allow-direct-io'
+```
+Solution:
+```
+/usr/libexec/virtiofsd --socket-path=/var/tmp/avocado-vt-vm1-fs-virtiofsd.sock -o source=/mnt/virtio_fs_test/ --thread-pool-size=32 -o allow_direct_io -o cache=auto
+```
+
+### EDK2 error:
+```
+UEFI firmware (version edk2-20230301gitf80f052277c8-26.fc38 built at 00:00:00 on May  5 2023)
+Synchronous Exception at 0x000000007FDB4B84                                                                                                                                        PC 0x00007FDB4B84 (0x00007FDB0000+0x00004B84) [ 0] FaultTolerantWriteDxe.dll
+PC 0x00007FDB4860 (0x00007FDB0000+0x00004860) [ 0] FaultTolerantWriteDxe.dll
+ASSERT [ArmCpuDxe] /builddir/build/BUILD/edk2-f80f052277c8/ArmPkg/Library/DefaultExceptionHandlerLib/AArch64/DefaultExceptionHandler.c
+```
+Solution:
+```
+rm /root/avocado/data/avocado-vt/avocado-vt-vm1_f35-aarch64_qcow2_filesystem_VARS.raw
+```
+
+### Chronyd error:
+```
+type_specific.io-github-autotest-qemu.timedrift_with_multi_vms.same_cpu: 
+Context: Sync host time with ntp server
+Running 'systemctl stop chronyd.service'
+Running '(chronyd -q 'server clock.redhat.com iburst' || ntpdate clock.redhat.com)'
+
+It's no response to ping clock.redhat.com iburst
+```
+Solution:
+```
+TBD
+```
