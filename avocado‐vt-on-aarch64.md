@@ -26,7 +26,7 @@ Copy files to the following directory:
 ```
 Reload config:
 ```
-avocado vt-bootstrap --vt-type qemu --vt-guest-os Fedora.35.aarch64 
+avocado vt-bootstrap --vt-type qemu --vt-guest-os Fedora.35.aarch64 --vt-qemu-bin /usr/bin/qemu-system-aarch64
 ```
 Run test:
 ```
