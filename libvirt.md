@@ -13,23 +13,6 @@ ninja -C build
 ninja -C build install
 ```
 
-### Error:
-```
-meson.build:1602:6: ERROR: Problem encountered: YAJL 2 is required to build QEMU driver
-```
-Solution:
-```
-apt install libyajl-dev
-```
-### Error:
-```
-docs/meson.build:176:2: ERROR: Program 'rst2html5 rst2html5.py rst2html5-3' not found or not executable
-```
-Solution:
-```
-apt-get install python3-docutils
-```
-
 ## Run
 ### Command:
 ```
@@ -210,6 +193,76 @@ for id in conn.listDomainsID():
 conn.close()
 ```
 
+## Errors：
+### Build Error:
+```
+meson.build:1602:6: ERROR: Problem encountered: YAJL 2 is required to build QEMU driver
+```
+Solution:
+```
+apt install libyajl-dev
+```
+### Build Error:
+```
+docs/meson.build:176:2: ERROR: Program 'rst2html5 rst2html5.py rst2html5-3' not found or not executable
+```
+Solution:
+```
+apt-get install python3-docutils
+```
+
+### Start Error:
+```
+virsh define fedora38.xml
+error: failed to connect to the hypervisor
+error: Operation not supported: Cannot use direct socket mode if no URI is set
+```
+Solution
+```
+libvirtd -d
+virsh version
+```
+
+### Permission Deny Error:
+```
+virt-customize -v -a Fedora-Cloud-Base-38-1.6.aarch64.qcow2 --root-password password:123456
+virt-customize: error: libguestfs error: could not create appliance through
+libvirt.
+
+Try running qemu directly without libvirt using this environment variable:
+export LIBGUESTFS_BACKEND=direct
+
+Original error from libvirt: Cannot access storage file
+'/root/images/Fedora-Cloud-Base-38-1.6.aarch64.qcow2' (as uid:107,
+gid:107): Permission denied [code=38 int1=13]
+```
+Solution:
+```
+/etc/libvirt/qemu.conf
+user = "root"
+grout = "root"
+systemctl restart libvirtd
+```
+### libvirtd.service error:
+```
+systemctl restart libvirtd                                                                                                                      
+Job for libvirtd.service failed because the control process exited with error code.
+```
+Solution:
+```
+kill the pid of libvirtd
+```
+
+### undefine error:
+```
+virsh undefine debian12
+error: Failed to undefine domain 'debian12'
+error: Requested operation is not valid: cannot undefine domain with nvram
+```
+Solution:
+```
+virsh undefine debian12 --nvram
+```
 
 
 
