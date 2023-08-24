@@ -1,8 +1,6 @@
 ## Install:
 ```
-sudo apt install libvirt-daemon virt-manager bridge-utils -y
-sudo systemctl enable libvirtd
-sudo systemctl start libvirtd
+dnf -y install bridge-utils libvirt virt-install qemu-kvm virt-top libguestfs-tools virt-manager
 ```
 
 ## Build
