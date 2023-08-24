@@ -1,6 +1,6 @@
 ## Install:
 ```
-dnf -y install bridge-utils libvirt virt-install qemu-kvm virt-top libguestfs-tools virt-manager
+dnf -y install bridge-utils libvirt virt-install qemu-kvm virt-top libguestfs-tools libguestfs-tools-c virt-manager 
 ```
 
 ## Build
