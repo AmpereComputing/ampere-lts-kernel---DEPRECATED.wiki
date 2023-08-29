@@ -204,6 +204,7 @@ ip link set dev enP9p3s0 master virbr0
 ip link set dev vmtap0 master virbr0
 ip addr flush dev enP9p3s0
 ip addr flush dev vmtap0 
+resolvectl dns 8.8.8.8 virbr0
 
 ip addr
 2: enP9p3s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq master virbr0 state UP group default qlen 1000
@@ -275,11 +276,32 @@ ping google.com -c 4
 Now you can browse the Internet.
 
 ### Qemu user mode
+On host:
 ```
-qemu-system-x86_64 -accel kvm -monitor stdio -L pc-bios -drive if=none,file=/home/archermind/work/Ampere/images/Fedora-Cloud-Base-35-1.2.x86_64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -smp 4 -m 4G -net nic -net user -vga std
+qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -net nic -net user
+```
+On VM:
+```
+resolvectl dns ens3 8.8.8.8
+resolvectl status
+ping google.com -c 4
 ```
 
 ### Qemu Tap mode
+On host
 ```
-qemu-system-x86_64 -accel kvm -monitor stdio -L pc-bios -drive if=none,file=/home/archermind/work/Ampere/images/Fedora-Cloud-Base-35-1.2.x86_64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -smp 4 -m 4G -net nic -net tap,ifname=tap0,script=no,downscript=no -vga std
+tunctl -t vmtap0
+ip link add name virbr0 type bridge
+ip link set dev virbr0 up
+ip link set dev vmtap0 up
+ip addr add 10.10.0.9/24 dev virbr0
+ip route append default via 10.10.0.1 dev virbr0
+ip link set dev enP9p3s0 master virbr0
+ip link set dev vmtap0 master virbr0
+ip addr flush dev enP9p3s0
+ip addr flush dev vmtap0 
+resolvectl dns 8.8.8.8 virbr0
+
+
+qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -net nic -net tap,ifname=tap0,script=no,downscript=no
 ```
