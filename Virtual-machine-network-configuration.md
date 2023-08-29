@@ -300,8 +300,20 @@ ip link set dev enP9p3s0 master virbr0
 ip link set dev vmtap0 master virbr0
 ip addr flush dev enP9p3s0
 ip addr flush dev vmtap0 
-resolvectl dns 8.8.8.8 virbr0
+resolvectl dns virbr0 8.8.8.8
 
 
 qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -net nic -net tap,ifname=tap0,script=no,downscript=no
 ```
+On VM
+```
+ping google.com
+```
+
+# Note
+1. Once enP9p3s0 is added to the bridge, it won't be used for routing anymore. virbr0 will take its place, so it needs an IP and have the default route attached.
+2. We cannot delete the IP address on enP9p3s0 before adding the interface to virbr0, otherwise network connectivity will be lost.
+3. However, we need to quickly remove the ip address on enP9p3s0, otherwise network connectivity will be lost after a short period.
+4. Linux does not allow two default routes on the same routing table. The easy workaround is just to append the new default route.
+5. Once the IP address of enP9p3s0 is removed, the default route attached to it is automatically removed.
+6. If the IP is lost automatically,you can try `systemctl stop NetworkManager && systemctl disable NetworkManager`
