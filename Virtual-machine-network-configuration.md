@@ -194,36 +194,48 @@ enp0s4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP gro
 Some more details:`https://github.com/cloud-hypervisor/cloud-hypervisor/discussions/5274` and `https://cloudinit.readthedocs.io/en/latest/`
 
 ### 7. Connect to internet
+On host,the IP address of enP9p3s0 is 10.10.0.9:
 ```
-On VM:
-sudo ip link set etp0s4 down
-sudo ip addr del 192.168.2.2 dev enp0s4
-
-On host:
-brctl addbr virbr0
-brctl addif virbr0 enP9p3s0 vmtap0      
-
-ifconfig
-
-virbr0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet 192.168.122.1  netmask 255.255.255.0  broadcast 192.168.122.255
-        ether 52:54:00:47:72:ce  txqueuelen 1000  (Ethernet)
-        RX packets 78876  bytes 21617301 (21.6 MB)
-        RX errors 0  dropped 0  overruns 0  frame 0
-        TX packets 910  bytes 50598 (50.5 KB)
-        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
-
-
-
-On VM:
-sudo dhclient 
+ip link add name virbr0 type bridge
+ip link set dev virbr0 up
+ip addr add 10.10.0.9/24 dev virbr0
+ip route append default via 10.10.0.1 dev virbr0
+ip link set dev enP9p3s0 master virbr0
+ip link set dev vmtap0 master virbr0
+ip addr flush dev enP9p3s0
+ip addr flush dev vmtap0 
 
 ip addr
-2: enp0s4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
-    link/ether 12:34:56:78:90:ab brd ff:ff:ff:ff:ff:ff
-    inet 10.10.0.121/22 brd 10.0.3.255 scope global dynamic enp0s4
-       valid_lft 7185sec preferred_lft 7185sec
+2: enP9p3s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq master virbr0 state UP group default qlen 1000
+    link/ether 04:3f:72:db:60:80 brd ff:ff:ff:ff:ff:ff
+92: vmtap0: <BROADCAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel master virbr0 state UNKNOWN group default qlen 1000
+    link/ether 6e:df:52:f6:29:75 brd ff:ff:ff:ff:ff:ff
+93: virbr0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 04:3f:72:db:60:80 brd ff:ff:ff:ff:ff:ff
+    inet 10.10.0.9/24 scope global virbr0
+       valid_lft forever preferred_lft forever
 ```
+On VM:
+```
+ip addr flush enp0s4
+dhclient enp0s4
+ping google.com -c 4
+
+ip addr
+2: enp0s4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 12:34:56:78:90:ab brd ff:ff:ff:ff:ff:ff
+    inet 10.10.0.177/24 brd 10.10.0.255 scope global dynamic enp0s4
+       valid_lft 604631sec preferred_lft 604631sec
+```
+The VM of Ubuntu works OK with dhclient,but Fedora need more config:
+```
+ip route append default via 10.10.0.9 dev enp0s4
+resolvectl dns enp0s4 8.8.8.8
+resolvectl status
+
+ping google.com -c 4
+```
+
 ```
 +-------------------------------------------------------------------------------------------------------------------+ 
 |  +--------------------------------+                                                                               | 
@@ -244,7 +256,7 @@ ip addr
 |  |                                 |        |                                |                                    | 
 |  |           vmtap0                | ------+|                                |------------------+                 | 
 |  |        192.168.2.1              |        |           virbr0(bridge)       |                  |                 | 
-|  |       aa:16:ea:a7:03:93         |        |            192.168.122.1       |                  |                 | 
+|  |       aa:16:ea:a7:03:93         |        |                                |                  |                 | 
 |  |                                 |        |         52:54:00:47:72:ce      |                  |                 | 
 |  |                                 |        |                                |                  |                 | 
 |  +---------------------------------+        +--------------------------------+                  |                 | 
@@ -261,3 +273,7 @@ ip addr
 ```
 
 Now you can browse the Internet.
+
+### Qemu user mode
+### Qemu Tap mode
+
