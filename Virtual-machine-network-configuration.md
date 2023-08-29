@@ -230,7 +230,7 @@ ip addr
 ```
 The VM of Ubuntu works OK with dhclient,but Fedora need more config:
 ```
-ip route append default via 10.10.0.9 dev enp0s4
+ip route append default via 10.10.0.1 dev enp0s4
 resolvectl dns enp0s4 8.8.8.8
 resolvectl status
 
