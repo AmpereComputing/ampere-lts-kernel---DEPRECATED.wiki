@@ -1,7 +1,32 @@
-# macvtap
+# Cloud hypervisor macvtap
 We can follow  [macvtap-bridge](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/macvtap-bridge.md) to configure network for VM.
+```
+# The MAC address must be attached to the macvtap and be used inside the guest
+mac="c2:67:4f:53:29:cb"
+# Host network adapter to bridge the guest onto
+host_net="eno1"
 
-To make '3<>/dev/tapX' work, we cannot run cloud hypervisor as sudo.
+# Create the macvtap0 as a new virtual MAC associated with the host network
+sudo ip link add link "$host_net" name macvtap0 type macvtap
+sudo ip link set macvtap0 address "$mac" up
+sudo ip link show macvtap0
+
+# A new character device is created for this interface
+tapindex=$(< /sys/class/net/macvtap0/ifindex)
+tapdevice="/dev/tap$tapindex"
+
+# Ensure that we can access this device
+sudo chown "$UID.$UID" "$tapdevice"
+
+# Use --net fd=3 to point to fd 3 which the shell has opened to point to the /dev/tapN device
+target/debug/cloud-hypervisor \
+	--kernel ~/src/linux/vmlinux \
+	--disk path=~/workloads/focal.raw \
+	--cpus boot=1 --memory size=512M \
+	--cmdline "root=/dev/vda1 console=hvc0" \
+        --net fd=3,mac=$mac 3<>$"$tapdevice"
+```
+To make '3<>/dev/tapX' work, don't run target/debug/cloud-hypervisor with sudo.
 
 If the VM can't browse internet,please try `dhclient` in VM.
 ```
