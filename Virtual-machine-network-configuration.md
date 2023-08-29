@@ -275,5 +275,7 @@ ping google.com -c 4
 Now you can browse the Internet.
 
 ### Qemu user mode
-### Qemu Tap mode
 
+
+### Qemu Tap mode
+qemu-system-x86_64 -accel kvm -monitor stdio -L pc-bios -drive if=none,file=/home/archermind/work/Ampere/images/Fedora-Cloud-Base-35-1.2.x86_64.qcow2,format=qcow2,id=hd -device virtio-blk-pci,drive=hd -smp 4 -m 4G -net nic -net user -vga std
