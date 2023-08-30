@@ -313,7 +313,7 @@ ping google.com
 On VM of fedora38
 ```
 dhclient enp0s4
-resolvectl dns enp0s1 8.8.8.8
+resolvectl dns enp0s4 8.8.8.8
 ping google.com
 ```
 
