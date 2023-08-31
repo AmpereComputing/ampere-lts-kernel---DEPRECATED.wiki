@@ -40,6 +40,7 @@ virsh console debian12
 ```
 
 ### CPU affinity
+Reference:[Setting KVM processor affinities](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/5/html/virtualization/ch33s08)
 ```
 virsh vcpupin guest1 0 4
 virsh vcpupin guest1 1 5
