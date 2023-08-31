@@ -25,6 +25,8 @@ virsh dumpxml debian12
 virsh undefine debian12
 virsh suspend debian12
 virsh resume debian12
+virsh qemu-monitor-command --hmp debian12 info block
+virsh qemu-monitor-command debian12 '{"execute":"query-block"}'
 ```
 virsh snapshot
 ```
