@@ -53,6 +53,19 @@ $ size build/cargo_target/aarch64-unknown-linux-musl/release/cloud-hypervisor
           --memory-zone id=mem0,size=1G,shared=on,host_numa_node=0 \
           --net "tap=,mac=,ip=,mask="
 ```
+Enable CPU affinity:
+```
+/root/workloads/cloud-hypervisor-static-aarch64 \
+        --api-socket /tmp/ch0 \
+        --event-monitor path=/tmp/event.json \
+        --cpus boot=40,affinity=[0@[1],1@[2],2@[3],3@[4],4@[5],5@[6],6@[7],7@[8],8@[9],9@[10],10@[11],11@[12],12@[13],13@[14],14@[15],15@[16],16@[17],17@[18],18@[19],19@[20],20@[21],21@[22],22@[23],23@[24],24@[25],25@[26],26@[27],27@[28],28@[29],29@[30],30@[31],31@[32],32@[33],33@[34],34@[35],35@[36],36@[37],37@[38],38@[39],39@[40]] \
+        --memory size=128G \
+        --kernel /root/workloads/CLOUDHV_EFI.fd \
+        --disk path=/root/images/Fedora-Server-38-1.6.aarch64.raw \
+        --disk path=/root/workloads/cloudinit,iommu=on \
+        --vsock cid=3,socket=/tmp/vsock \
+        --net fd=3,mac=$mac 3<>$"$tapdevice"
+```
 
 ### Control VM with ch-remote
 
