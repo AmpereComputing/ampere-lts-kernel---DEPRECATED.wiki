@@ -39,7 +39,38 @@ Connect VM with virsh console
 virsh console debian12
 ```
 
-debian12.xml
+### CPU affinity
+```
+virsh vcpupin guest1 0 4
+virsh vcpupin guest1 1 5
+virsh vcpupin guest1 2 6
+virsh vcpupin guest1 3 7
+
+# virsh vcpuinfo guest1
+VCPU:           0
+CPU:            4
+State:          running
+CPU time:       32.2s
+CPU Affinity:   ----y---
+VCPU:           1
+CPU:            5
+State:          running
+CPU time:       16.9s
+CPU Affinity:   -----y--
+VCPU:           2
+CPU:            6
+State:          running
+CPU time:       11.9s
+CPU Affinity:   ------y-
+VCPU:           3
+CPU:            7
+State:          running
+CPU time:       14.6s
+CPU Affinity:   -------y
+```
+Check the effect with `htop`
+
+### debian12.xml
 ```
 <domain type='kvm'>
   <name>debian12</name>
