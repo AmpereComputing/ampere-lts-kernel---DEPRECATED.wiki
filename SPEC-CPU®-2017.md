@@ -23,7 +23,21 @@ cat ${SPEC_RESULT_DIR}/CPU2017.$(cat ${SPEC_RESULT_DIR}/lock.CPU2017)*.txt
 
 # Host test
 ## Fedora38 on Ampere One
+```
+uname -a
+Linux eng10sys-r119.scc-lab.amperecomputing.com 6.4.0+ #28 SMP PREEMPT_DYNAMIC Sun Sep 10 23:44:46 PDT 2023 aarch64 GNU/Linux
+
+getconf PAGESIZE
+4096
+```
 ## Ubuntu22 on Ampere Altra
+```
+uname -a
+Linux adam-ubuntu 6.3.0-rc4 #9 SMP Fri Apr 21 07:14:57 UTC 2023 aarch64 aarch64 aarch64 GNU/Linux
+
+getconf PAGESIZE
+65536
+```
 
 # VM Environment
 ## Ampere One
@@ -46,6 +60,18 @@ vgextend fedora /dev/vda4
 df -h
 lvextend -l +100%FREE /dev/mapper/fedora-root
 xfs_growfs /dev/mapper/fedora-root
+
+git clone git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
+git checkout tags/v6.4 -b 6.4_kernel
+
+copy config-6.4.0 from host to .config
+make olddefconfig
+make -j 100
+make INSTALL_MOD_STRIP=1 modules_install
+make install
+dracut --force
+grub2-mkconfig -o /boot/grub2/grub.cfg
+grubby --set-default /boot/vmlinuz-6.4.0
 ```
 
 
@@ -53,6 +79,16 @@ xfs_growfs /dev/mapper/fedora-root
 ```
 wget https://cloud-hypervisor.azureedge.net/jammy-server-cloudimg-arm64-custom-20220329-0.raw
 qemu-img resize jammy-server-cloudimg-arm64-custom-20220329-0.raw -f raw +80G
+
+On VM:
+git clone git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
+git checkout v6.3-rc4
+
+copy config-6.3.0 from host to .config
+make olddefconfig
+make -j 100
+make INSTALL_MOD_STRIP=1 modules_install
+make install
 ```
 # Qemu test
 ## Run VM
