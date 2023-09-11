@@ -158,3 +158,42 @@ sudo chown "$UID.$UID" "$tapdevice"
 --cpus boot=40,affinity= 
 [0@[1],1@[2],2@[3],3@[4],4@[5],5@[6],6@[7],7@[8],8@[9],9@[10],10@[11],11@[12],12@[13],13@[14],14@[15],15@[16],16@[17],17@[18],18@[19],19@[20],20@[21],21@[22],22@[23],23@[24],24@[25],25@[26],26@[27],27@[28],28@[29],29@[30],30@[31],31@[32],32@[33],33@[34],34@[35],35@[36],36@[37],37@[38],38@[39],39@[40]]
 ```
+
+# Parse the result:
+```
+concat()
+{
+        num=1
+        str=`grep $1 $2 | grep "refrate(ref)" | awk -F , '{print $1"\t"$2"\t"$3"\t"$4}'`
+        grep $1 $2 | grep "refrate(ref)" | awk -F , '{print $1"\t"$2"\t"$3"\t"$4}' | while read line;
+        do
+                echo ${num}_${line} | awk '{print $1"\t"$2"\t"$3"\t"$4}'
+                echo ${num}_${line} | awk '{print $1"\t"$2"\t"$3"\t"$4}' >> $3
+                let num=$num+1
+        done
+        if [ "$str" == "" ];then
+                echo -e "1_$1\n2_$1\n3_$1" >> $3
+        fi
+}
+
+files=`find $1 -iname "*.csv"`
+rm -rf $1/res.txt
+for file in $files;
+do
+        #grep -iE "500.perlbench_r|502.gcc_r|505.mcf_r|520.omnetpp_r|523.xalancbmk_r|525.x264_r|531.deepsjeng_r|541.leela_r|548.exchange2_r|557.xz_r" $file | grep -E "refrate" | awk -F , '{print $1"\t"$2"\t"$3"\t"$4}' >> $1/res.txt
+        concat "500.perlbench_r" $file $1/res.txt
+        concat "502.gcc_r" $file $1/res.txt
+        concat "505.mcf_r" $file $1/res.txt
+        concat "520.omnetpp_r" $file $1/res.txt
+        concat "523.xalancbmk_r" $file $1/res.txt
+        concat "525.x264_r" $file $1/res.txt
+        concat "531.deepsjeng_r" $file $1/res.txt
+        concat "541.leela_r" $file $1/res.txt
+        concat "548.exchange2_r" $file $1/res.txt
+        concat "557.xz_r" $file $1/res.txt
+        grep -iE "SPECrate2017_int_base|SPECrate2017_int_peak" $file | awk -F , '{print $1"\t\t\t"$2}' >> $1/res.txt
+        echo "" >> $1/res.txt
+done
+
+echo "Output result $1/res.txt"
+```
