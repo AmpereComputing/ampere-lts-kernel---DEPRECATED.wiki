@@ -17,6 +17,7 @@ ninja -C build install
 ### Command:
 ```
 virsh define debian12.xml
+virsh edit debian12
 virsh start debian12
 virsh list --all
 virsh shutdown debian12
