@@ -13,7 +13,36 @@ CH try to create an eventfd for each NVME msix irq. SPDK sets NVME_IRQ_MSIX_NUM 
 
 We proposed a PR to set ulimit in CH code (https://github.com/cloud-hypervisor/cloud-hypervisor/pull/5545), it was rejected. CH prefers to set ulimit in shell before start CH.
 
-## Setup spdk,Error:
+## Setup spdk:
+### Source
+```
+git clone https://github.com/spdk/spdk
+git submodule update --init
+./configure --with-vfio-user
+make -j
+```
+
+### Create nvme device
+```
+scripts/setup.sh
+rm ~/images/test-disk.raw
+truncate ~/images/test-disk.raw -s 128M
+mkfs.ext4  ~/images/test-disk.raw
+killall ./build/bin/nvmf_tgt
+ulimit -n 2048
+./build/bin/nvmf_tgt -i 0 -e 0xFFFF -m 0x1 &
+sleep 2
+./scripts/rpc.py nvmf_create_transport -t VFIOUSER
+rm -rf /var/run
+mkdir -p /var/run
+./scripts/rpc.py bdev_aio_create ~/images/test-disk.raw test 4096                #or 512
+./scripts/rpc.py nvmf_create_subsystem nqn.2019-07.io.spdk:cnode -a -s test
+./scripts/rpc.py nvmf_subsystem_add_ns nqn.2019-07.io.spdk:cnode test
+./scripts/rpc.py nvmf_subsystem_add_listener nqn.2019-07.io.spdk:cnode -t VFIOUSER -a /var/run -s 0
+chown $USER.$USER -R /var/run
+```
+
+### Error
 ```
 EAL: No free 2048 kB hugepages reported on node 1
 ```
@@ -27,7 +56,15 @@ echo 6144 > /proc/sys/vm/nr_hugepages
 cp /root/workloads/jammy-server-cloudimg-arm64-custom-20220329-0.raw /root/workloads/osdisk.img
 rm -rf /root/workloads/cloud-hypervisor.sock
 
-"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" "--api-socket" "/root/workloads/cloud-hypervisor.sock" "--cpus" "boot=1" "--memory" "size=512M,shared=on,              hugepages=on"  "--kernel" "/root/workloads/CLOUDHV_EFI.fd" "--serial" "tty" "--console" "off" "--disk" "path=/root/workloads/osdisk.img" "--disk" "path=/root/workloads/cloudinit" "--net" "tap=,mac=12:34:56:78:90:01,ip=192.168.1.1,mask=255.255.255.0" "-v" --log-file log.txt
+"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" \
+    "--api-socket" "/root/workloads/cloud-hypervisor.sock" \
+    "--cpus" "boot=1" "--memory" "size=512M,shared=on,hugepages=on"  \
+    "--kernel" "/root/workloads/CLOUDHV_EFI.fd" \
+    "--serial" "tty" "--console" "off" \
+    "--disk" "path=/root/workloads/osdisk.img" \
+    "--disk" "path=/root/workloads/cloudinit" \
+    "--net" "tap=,mac=12:34:56:78:90:01,ip=192.168.1.1,mask=255.255.255.0" \
+    "-v" --log-file log.txt
 ```
 ```
 target/aarch64-unknown-linux-gnu/release/ch-remote --api-socket /root/workloads/cloud-hypervisor.sock add-user-device socket=/var/run/cntrl,id=vfio_user0
@@ -79,8 +116,15 @@ cloud-hypervisor: 38.699755s: <vcpu0> INFO:pci/src/vfio_user.rs:329 -- Enabling 
 
 ## Start VM with spdk
 ```
-"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" "--api-socket" "$path/cloud-hypervisor.sock" "--cpus" "boot=1" "--memory" "size=1G,shared=on" "--kernel" "$path/ Image" --cmdline "root=/dev/vda1 console=hvc0" "--disk" "path=$path/osdisk.img" "--disk" "path=$path/cloudinit" "--net" "tap=,mac=12:34:56:78:90:01,ip=192.168.1.1,mask=255.255.   255.0" \
-        --user-device socket=/var/run/cntrl
+"target/aarch64-unknown-linux-gnu/release/cloud-hypervisor" \
+    "--api-socket" "$path/cloud-hypervisor.sock" \
+    "--cpus" "boot=1" \
+    "--memory" "size=1G,shared=on" \
+    "--kernel" "$path/Image" --cmdline "root=/dev/vda1 console=hvc0" \
+    "--disk" "path=$path/osdisk.img" \
+    "--disk" "path=$path/cloudinit" \
+    "--net" "tap=,mac=12:34:56:78:90:01,ip=192.168.1.1,mask=255.255.255.0" \
+    --user-device socket=/var/run/cntrl
 ```
 Start VM fail:
 ```
