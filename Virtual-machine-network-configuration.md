@@ -200,10 +200,11 @@ ip link add name virbr0 type bridge
 ip link set dev virbr0 up
 ip addr add 10.10.0.9/24 dev virbr0
 ip route append default via 10.10.0.1 dev virbr0
-ip link set dev enP9p3s0 master virbr0
-ip link set dev vmtap0 master virbr0
 ip addr flush dev enP9p3s0
 ip addr flush dev vmtap0 
+sleep 3
+ip link set dev enP9p3s0 master virbr0
+ip link set dev vmtap0 master virbr0
 resolvectl dns 8.8.8.8 virbr0
 
 ip addr
