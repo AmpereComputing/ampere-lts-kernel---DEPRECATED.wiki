@@ -124,6 +124,12 @@ Rebuild CLOUDHV_EFI.fd.
 ```
 I have created a issue:https://github.com/cloud-hypervisor/cloud-hypervisor/issues/5202
 
+# ssh
+Input password automatically,then send a command:
+```
+sshpass -p cloud123 ssh cloud@10.10.10.10 -o "StrictHostKeyChecking no" "lsblk"
+```
+
 # Debug
 Cloud-hypervisor debug
 ```
