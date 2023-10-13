@@ -207,3 +207,23 @@ Solution:
 ```
 Add "--volume /lib/modules/`uname -r`:/lib/modules/`uname -r`" when docker run.
 ```
+
+## Compile error:
+```
+../../../source/components/utilities/utdebug.c:213:36: error: storing the address of local variable ‘CurrentSp’ in ‘AcpiGbl_LowestStackPointer’ [-Werror=dangling-pointer=]          213 |         AcpiGbl_LowestStackPointer = &CurrentSp;
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+```
+Solution:
+`export CFLAGS="-Wno-error=dangling-pointer=" && make`
+
+```
+brotli/c/enc/encode.c:1474:14: error: argument 7 of type ‘uint8_t *’ {aka ‘unsigned char *’} declared as a pointer [-Werror=vla-parameter]
+ 1474 |     uint8_t* encoded_buffer) {
+```
+Soultion
+```
+export CFLAGS="-Wno-error=vla-parameter" is useless.
+Change the GCC's version to 9 fixed it.
+```
+
+
