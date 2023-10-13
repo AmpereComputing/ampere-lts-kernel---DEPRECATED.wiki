@@ -140,6 +140,7 @@ By default the Rust test harness hides output from test execution to keep result
 ```
 cargo test -- --nocapture
 ```
+You can add log by `println!("{}",command);` in ssh_command_ip_with_auth and exec_host_command_status to track the test logic.
 
 # Network configuration
 Please check [Cloud-hypervisor-network-configuration](https://github.com/AmpereComputing/ampere-lts-kernel/wiki/Cloud-hypervisor-network-configuration)
