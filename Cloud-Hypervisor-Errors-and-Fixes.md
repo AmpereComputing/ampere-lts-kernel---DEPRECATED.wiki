@@ -196,3 +196,14 @@ update-alternatives --set ovs-vswitchd /usr/lib/openvswitch-switch-dpdk/ovs-vswi
 ```
 
 Service OpenVSwitch is probably not installed in system.
+
+
+```
+modprobe: FATAL: Module openvswitch not found in directory /lib/modules/6.6.0-rc3+
+ * Inserting openvswitch module
+rmmod: ERROR: Module bridge is in use by: br_netfilter
+```
+Solution:
+```
+Add "--volume /lib/modules/`uname -r`:/lib/modules/`uname -r`" when docker run.
+```
