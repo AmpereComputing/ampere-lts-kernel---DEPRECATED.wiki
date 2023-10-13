@@ -124,6 +124,8 @@ target/aarch64-unknown-linux-gnu/release/cloud-hypervisor \
 
 Cloud-init detects the VM's mac address "12:34:56:78:90:ab" and sets the id0's ip address "192.168.2.2" to VM.
 ```
+If cloudinit.img does not contain network-config, use it to start the disk for the first time, and use another cloudinit.img containing network-config for the second time to start the disk, the VM cannot automatically obtain an IP address.
+
 ### 5. Run "nc -l 8001" on host.
 ```
 The relevant code is in test_infra/src/lib.rs:
