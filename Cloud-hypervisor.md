@@ -129,6 +129,8 @@ Input password automatically,then send a command:
 ```
 sshpass -p cloud123 ssh cloud@10.10.10.10 -o "StrictHostKeyChecking no" "lsblk"
 ```
+# --serial,--console
+
 
 # Debug
 Cloud-hypervisor debug
