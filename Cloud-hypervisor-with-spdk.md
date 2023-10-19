@@ -228,3 +228,66 @@ handle_device_get_irq_info
     out_info->index = in_info->index;
     out_info->count = vfu_ctx->irq_count[in_info->index];
 ```
+
+# vhost-user
+Ref:[vhost-user-blk-testing](https://github.com/cloud-hypervisor/cloud-hypervisor/blob/main/docs/vhost-user-blk-testing.md)
+```
+             +----+----------+          +-------------+-----------+
+             |    |          |          |             |           |
+             |    |vhost-user|----------| vhost-user  |    dpdk   |
+             |    |blk device|          | port 1      |           |
+             |    |          |          |             |           |
+             |    +----------+          +-------------+-----------+
+             |               |          |                         |
+             |      vm       |          |           spdk          |
+             |               |          |                         |
+          +--+----------------------------------------------------+--+
+          |  |                  hugepages                         |  |
+          |  +----------------------------------------------------+  |
+          |                                                          |
+          |                       host                               |
+          |                                                          |
+          +----------------------------------------------------------+
+```
+When the page size is 64K,echo 8 > /proc/sys/vm/nr_hugepages,it means 4GB memory.
+```
+cat /proc/meminfo
+HugePages_Total:       8
+HugePages_Free:        8
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:     524288 kB
+Hugetlb:         4194304 kB
+
+./build/bin/vhost -S /var/tmp -s 512 -m 0x3 &
+HugePages_Free:        7
+
+scripts/rpc.py bdev_malloc_create 1024 4096 -b Malloc0
+HugePages_Free:        4
+
+kill vhost
+./build/bin/vhost -S /var/tmp -s 1024 -m 0x3 &
+HugePages_Free:        6
+
+scripts/rpc.py bdev_malloc_create 1024 4096 -b Malloc0
+HugePages_Free:        3
+scripts/rpc.py vhost_create_blk_controller --cpumask 0x1 vhost.1 Malloc0
+```
+Start VM,the memory must equal or less than 512*4=2048M,prefault means allocate all memory at startup.
+```
+./cloud-hypervisor-static-aarch64 \
+        --cpus boot=4,max=8 \
+        --memory size=2048M,hugepages=on,hugepage_size=512M,prefault=on \
+        --kernel /root/workloads/CLOUDHV_EFI.fd \
+        --disk path=/home/dom/images/ubuntu22.04.raw \
+        --net fd=3,mac=$mac 3<>$"$tapdevice" \
+        --api-socket /tmp/cloud-hypervisor.sock \
+        --disk vhost_user=true,socket=/var/tmp/vhost.1,num_queues=4,queue_size=128
+
+HugePages_Free:        0
+```
+After shutdown VM
+```
+scripts/rpc.py vhost_delete_controller vhost.1
+scripts/rpc.py bdev_malloc_delete Malloc0
+```
