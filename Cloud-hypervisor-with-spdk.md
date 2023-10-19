@@ -284,6 +284,10 @@ Start VM,the memory must equal or less than 512*4=2048M,prefault means allocate 
         --api-socket /tmp/cloud-hypervisor.sock \
         --disk vhost_user=true,socket=/var/tmp/vhost.1,num_queues=4,queue_size=128
 
+dd if=/dev/vdb of=/dev/null bs=2M iflag=direct
+dd of=/dev/vdb if=/dev/zero bs=2M oflag=direct count=256
+
+On Host:
 HugePages_Free:        0
 ```
 After shutdown VM
