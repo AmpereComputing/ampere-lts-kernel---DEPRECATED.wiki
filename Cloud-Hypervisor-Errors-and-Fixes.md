@@ -46,6 +46,7 @@ The following command blocks on ubuntu20.04
 ```
 ovs-vsctl set Open_vSwitch . other_config:dpdk-init=true
 ```
+### issue 1
 Log in /var/log/openvswitch/ovs-vswitchd.log:
 ```
 2023-04-23T02:20:26.062Z|00086|dpdk(ovs-vswitchd)|INFO|EAL ARGS: ovs-vswitchd --socket-mem 1024,1024,1024,1024,1024,1024,1024,1024 --socket-limit 1024,1024,1024,1024,1024,1024,1024,1024 -l 0.
@@ -58,6 +59,23 @@ There are two solutions:
 1.Modify ANC mode from Quadrant to Monolithic in BIOS of Ampera Altra,it reduces the number of NUMA.
 2.run 'ovs-vsctl set Open_vSwitch' on ubuntu22.04,it has new version of openvswitch.
 ```
+### issue 2
+Log in /var/log/openvswitch/ovs-ctl.log
+```
+modprobe: FATAL: Module openvswitch not found in directory /lib/modules/6.6.0-rc6
+ * Inserting openvswitch module
+rmmod: ERROR: Module bridge is in use by: br_netfilter
+ * removing bridge module
+```
+Solution:
+```
+docker ps
+docker exec -it eb63dbf9b52b bash
+insmod /usr/lib/modules/6.6.0-rc6/kernel/net/nsh/nsh.ko
+insmod /usr/lib/modules/6.6.0-rc6_vttbr-dirty/kernel/net/netfilter/nf_conncount.ko
+insmod /usr/lib/modules/6.6.0-rc6/kernel/net/openvswitch/openvswitch.ko
+```
+
 ovs and dpdk versions:https://docs.openvswitch.org/en/latest/faq/releases/
 
 ## Soft lockup
