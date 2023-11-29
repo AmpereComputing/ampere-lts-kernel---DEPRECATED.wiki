@@ -44,6 +44,8 @@ If --console is not specified, its default value is tty
 ## OVS_DPDK
 The following command blocks on ubuntu20.04
 ```
+service openvswitch start
+ovs-vsctl init
 ovs-vsctl set Open_vSwitch . other_config:dpdk-init=true
 ```
 ### issue 1
@@ -76,6 +78,11 @@ modinfo openvswitch.ko to check the depends.
 insmod /usr/lib/modules/6.6.0-rc6/kernel/net/nsh/nsh.ko
 insmod /usr/lib/modules/6.6.0-rc6_vttbr-dirty/kernel/net/netfilter/nf_conncount.ko
 insmod /usr/lib/modules/6.6.0-rc6/kernel/net/openvswitch/openvswitch.ko
+```
+Anothor simple solution:
+```
+on host:
+service openvswitch start
 ```
 
 ovs and dpdk versions:https://docs.openvswitch.org/en/latest/faq/releases/
