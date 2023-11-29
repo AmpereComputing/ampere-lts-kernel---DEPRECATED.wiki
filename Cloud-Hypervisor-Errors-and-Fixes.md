@@ -71,6 +71,8 @@ Solution:
 ```
 docker ps
 docker exec -it eb63dbf9b52b bash
+modinfo openvswitch.ko to check the depends.
+
 insmod /usr/lib/modules/6.6.0-rc6/kernel/net/nsh/nsh.ko
 insmod /usr/lib/modules/6.6.0-rc6_vttbr-dirty/kernel/net/netfilter/nf_conncount.ko
 insmod /usr/lib/modules/6.6.0-rc6/kernel/net/openvswitch/openvswitch.ko
