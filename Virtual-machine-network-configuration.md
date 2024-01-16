@@ -283,7 +283,10 @@ Now you can browse the Internet.
 ### Qemu user mode
 On host:
 ```
-qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -net nic -net user
+qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait \
+              -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G \
+              -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 \
+              -net nic -net user
 ```
 On VM:
 ```
