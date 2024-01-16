@@ -311,7 +311,10 @@ ip addr flush dev vmtap0
 resolvectl dns virbr0 8.8.8.8
 
 
-qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 -net nic -net tap,ifname=tap0,script=no,downscript=no
+qemu-system-aarch64 -nographic -monitor unix:/tmp/qmp-test,server,nowait -machine virt,gic-version=max -accel kvm \
+                  -bios QEMU_EFI.fd -cpu max -smp cpus=2 -m 1G \
+                  -drive if=none,file=/root/avocado/data/avocado-vt/images/f35-aarch64.qcow2,id=hd1 -device virtio-blk-pci,drive=hd1,bootindex=0 \
+                  -net nic -net tap,ifname=tap0,script=no,downscript=no
 ```
 On VM of fedora35
 ```
