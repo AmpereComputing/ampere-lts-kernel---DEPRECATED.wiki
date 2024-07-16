@@ -1,5 +1,5 @@
-#DEPRECATED
-##This repository is deprecated and set to archive status. It will eventually be deleted.
+DEPRECATED
+This repository is deprecated and set to archive status. It will eventually be deleted.
 
 We suggest you can use the latest crash code, at least including these patches:
 
