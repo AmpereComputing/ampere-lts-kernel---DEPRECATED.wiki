@@ -1,3 +1,6 @@
+#DEPRECATED
+##This repository is deprecated and set to archive status. It will eventually be deleted.
+
 Welcome to the ampere-lts-kernel wiki!
 
 # The wiki is *Work In Progress*
