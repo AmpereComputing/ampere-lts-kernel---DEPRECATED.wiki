@@ -1,3 +1,6 @@
+#DEPRECATED
+##This repository is deprecated and set to archive status. It will eventually be deleted.
+
 We suggest you can use the latest crash code, at least including these patches:
 
  **8827424 arm64: fix the seek error of "pud page" for live debugging****
